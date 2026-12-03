@@ -183,13 +183,7 @@ const BADGE_STATUS = {
 function kemasanOptions(o) {
   if (!o) return [];
   if (o.satuan === 'KG')
-    return [
-      { label: '1 KG', kali: 1, harga: o.harga },
-      { label: '10 KG', kali: 10, harga: o.harga * 10 },
-      { label: '100 KG', kali: 100, harga: o.harga * 100 },
-      { label: '1 Ton', kali: 1000, harga: o.harga * 1000 },
-      { label: '5 Ton', kali: 5000, harga: o.harga * 5000 },
-    ];
+    return [{ label: 'KG', kali: 1, harga: o.harga }];
   if (o.satuan === 'strip')
     return [
       { label: '1 strip', kali: 1, harga: o.harga },
@@ -487,6 +481,10 @@ export default function Home() {
       alert(`Stok ${o.nama} hanya ${o.stok} ${o.satuan}.`);
       return;
     }
+    if (o.satuan === 'KG' && sudahUnit + k.kali * jumlah > 5000) {
+      alert('Maksimal pembelian 5 ton (5000 KG) per item.');
+      return;
+    }
     const baru = ada
       ? keranjang.map((x) =>
           x.id === id && x.kemasanIdx === idx ? { ...x, qty: x.qty + jumlah } : x
@@ -507,6 +505,10 @@ export default function Home() {
     const k = hargaKemasan(o, kemasanIdx);
     if (unitLain + k.kali * qtyBaru > o.stok) {
       alert(`Stok ${o.nama} hanya ${o.stok} ${o.satuan}.`);
+      return;
+    }
+    if (o.satuan === 'KG' && unitLain + k.kali * qtyBaru > 5000) {
+      alert('Maksimal pembelian 5 ton (5000 KG) per item.');
       return;
     }
     simpanKeranjang(
@@ -1228,46 +1230,82 @@ export default function Home() {
                 </div>
                 <p className="muted">{detailObat.deskripsi}</p>
 
-                <div className="detail-label">Pilih Kemasan</div>
-                <div className="kemasan-row">
-                  {kemasanOptions(detailObat).map((k, i) => (
-                    <button
-                      key={k.label}
-                      type="button"
-                      className={`kemasan-chip${detailKemasan === i ? ' active' : ''}`}
-                      onClick={() => setDetailKemasan(i)}
-                    >
-                      {k.label}
-                      <small>{rupiah(k.harga)}</small>
-                    </button>
-                  ))}
-                </div>
+                {kemasanOptions(detailObat).length > 1 && (
+                  <>
+                    <div className="detail-label">Pilih Kemasan</div>
+                    <div className="kemasan-row">
+                      {kemasanOptions(detailObat).map((k, i) => (
+                        <button
+                          key={k.label}
+                          type="button"
+                          className={`kemasan-chip${detailKemasan === i ? ' active' : ''}`}
+                          onClick={() => setDetailKemasan(i)}
+                        >
+                          {k.label}
+                          <small>{rupiah(k.harga)}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
 
                 <div className="detail-label">Jumlah</div>
-                <div className="qty-row">
-                  <button
-                    type="button"
-                    className="qty-btn"
-                    onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
-                  >
-                    −
-                  </button>
-                  <span className="qty-num">{detailQty}</span>
-                  <button
-                    type="button"
-                    className="qty-btn"
-                    onClick={() => {
-                      const k = hargaKemasan(detailObat, detailKemasan);
-                      const maks = Math.max(1, Math.floor(detailObat.stok / k.kali));
-                      setDetailQty(Math.min(maks, detailQty + 1));
-                    }}
-                  >
-                    +
-                  </button>
-                  <span className="muted">
-                    Total: {rupiah(hargaKemasan(detailObat, detailKemasan).harga * detailQty)}
-                  </span>
-                </div>
+                {detailObat.satuan === 'KG' ? (
+                  <div className="qty-row">
+                    <input
+                      type="number"
+                      className="qty-input"
+                      min="1"
+                      max="5000"
+                      inputMode="numeric"
+                      value={detailQty}
+                      placeholder="Ketik jumlah KG"
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setDetailQty('');
+                          return;
+                        }
+                        const v = Math.floor(Number(raw));
+                        if (Number.isNaN(v)) return;
+                        const maks = Math.max(1, Math.min(5000, detailObat.stok || 5000));
+                        setDetailQty(Math.max(1, Math.min(maks, v)));
+                      }}
+                      onBlur={() => {
+                        if (detailQty === '' || detailQty < 1) setDetailQty(1);
+                      }}
+                    />
+                    <span className="muted">KG (maks 5 ton)</span>
+                    <span className="muted">
+                      Total: {rupiah(hargaKemasan(detailObat, detailKemasan).harga * (detailQty || 1))}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="qty-row">
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
+                    >
+                      −
+                    </button>
+                    <span className="qty-num">{detailQty}</span>
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => {
+                        const k = hargaKemasan(detailObat, detailKemasan);
+                        const maks = Math.max(1, Math.floor(detailObat.stok / k.kali));
+                        setDetailQty(Math.min(maks, detailQty + 1));
+                      }}
+                    >
+                      +
+                    </button>
+                    <span className="muted">
+                      Total: {rupiah(hargaKemasan(detailObat, detailKemasan).harga * detailQty)}
+                    </span>
+                  </div>
+                )}
 
                 <div className="detail-actions">
                   <button
