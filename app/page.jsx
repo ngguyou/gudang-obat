@@ -785,7 +785,6 @@ export default function Home() {
   });
   const pesananSaya = pesanan.filter((p) => user && p.username === user.username);
   const pesananHariIni = pesanan.filter((p) => p.tanggal === hariIni());
-  const stokTipis = obat.filter((o) => o.stok <= STOK_TIPIS);
 
   useEffect(() => {
     if (user && user.peran === 'admin' && tab === 'pengaturan') bukaPengaturan();
@@ -1417,17 +1416,7 @@ export default function Home() {
                     <b>{pesananHariIni.length}</b>
                     <span>Pesanan hari ini</span>
                   </div>
-                  <div className="stat">
-                    <b>{stokTipis.length}</b>
-                    <span>Obat stok menipis</span>
-                  </div>
                 </div>
-                {stokTipis.length > 0 && (
-                  <div className="notice">
-                    Stok menipis (≤ {STOK_TIPIS}):{' '}
-                    {stokTipis.map((o) => `${o.nama} (${o.stok})`).join(', ')}. Segera tambah stok di menu Obat.
-                  </div>
-                )}
                 <div className="section-head">
                   <h3>Pesanan Terbaru</h3>
                   <button type="button" onClick={() => setTab('pesanan')}>
