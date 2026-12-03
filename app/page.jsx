@@ -756,13 +756,10 @@ export default function Home() {
       alert('Tidak ada pesanan untuk diekspor.');
       return;
     }
-    const header = ['Tanggal', 'Nomor Order', 'Pelanggan', 'Daftar Item', 'Status'];
-    const baris = list.map((p) => {
-      const items = p.items.map((it) => `${it.nama} (${it.satuan}) x${it.qty}`).join(' + ');
-      return [fmtTanggal(p.tanggal), p.nomor, `${p.pelanggan} (${p.username})`, items, p.status]
-        .map(csvEscape)
-        .join(';');
-    });
+    const header = ['Nama Item', 'Akun Pemesanan', 'Jumlah'];
+    const baris = list.flatMap((p) =>
+      p.items.map((it) => [it.nama, p.username, `${it.qty} ${it.satuan}`].map(csvEscape).join(';'))
+    );
     const isi = [header.map(csvEscape).join(';'), ...baris].join('\r\n');
     const namaFile = rekapSemua
       ? 'rekap-gudang-obat-semua.csv'
@@ -1598,36 +1595,30 @@ export default function Home() {
                     <table>
                       <thead>
                         <tr>
-                          <th>Tanggal</th>
-                          <th>Nomor</th>
-                          <th>Pelanggan</th>
-                          <th>Item</th>
-                          <th>Status</th>
+                          <th>Nama Item</th>
+                          <th>Akun Pemesanan</th>
+                          <th>Jumlah</th>
                         </tr>
                       </thead>
                       <tbody>
                         {pesananRekap().length === 0 && (
                           <tr>
-                            <td colSpan={5} className="muted">
+                            <td colSpan={3} className="muted">
                               Tidak ada pesanan pada filter ini.
                             </td>
                           </tr>
                         )}
-                        {pesananRekap().map((p) => (
-                          <tr key={p.id}>
-                            <td>{fmtTanggal(p.tanggal)}</td>
-                            <td>{p.nomor}</td>
-                            <td>
-                              {p.pelanggan}
-                              <br />
-                              <span className="muted">{p.username}</span>
-                            </td>
-                            <td>{p.items.map((it) => `${it.nama} (${it.satuan}) x${it.qty}`).join(', ')}</td>
-                            <td>
-                              <span className={`badge ${BADGE_STATUS[p.status]}`}>{p.status}</span>
-                            </td>
-                          </tr>
-                        ))}
+                        {pesananRekap().flatMap((p) =>
+                          p.items.map((it, i) => (
+                            <tr key={`${p.id}-${i}`}>
+                              <td>{it.nama}</td>
+                              <td>{p.username}</td>
+                              <td>
+                                {it.qty} {it.satuan}
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
