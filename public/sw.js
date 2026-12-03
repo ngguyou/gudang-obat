@@ -1,6 +1,6 @@
 /* Gudang Obat — Service Worker (network-first untuk halaman, cache-first untuk aset) */
-const CACHE_NAME = 'gudang-obat-v1';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'gudang-obat-v2';
+const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/logo-duniatex.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

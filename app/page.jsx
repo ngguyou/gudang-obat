@@ -26,93 +26,93 @@ const LS = {
 };
 
 const KATEGORI = ['CHEMICAL'];
-const SATUAN = ['strip', 'botol', 'box'];
+const SATUAN = ['box', 'drum'];
 const STOK_TIPIS = 10; // stok <= 10 dianggap menipis
 
 /* ================= DATA CONTOH — bisa diubah admin lewat Kelola Obat ================= */
 const OBAT_CONTOH = [
-  { id: 'chem-01', nama: 'ACETONE', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-02', nama: 'ACE FILLER', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-03', nama: 'ASAM CUKA', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-04', nama: 'ASAM CUKA (GLACIAL)-DK', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-05', nama: 'BELSOFT 200', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-06', nama: 'BIOPERSOL KP', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-07', nama: 'BIOMEGAPAL PS 70', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-08', nama: 'BINDER PP', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-09', nama: 'CEROFIL KX-18', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-10', nama: 'CITRIT ACID', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-11', nama: 'CUSO4', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-12', nama: 'DEFOAMER PHD', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-13', nama: 'DEMINOL FEOK CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-14', nama: 'DEMULGEN SA-LT', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-15', nama: 'DEXTROSE MONOHYDRATE', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-16', nama: 'DYEFIX NCC NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-17', nama: 'ESKALET DA-FD', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-18', nama: 'ESKAPOL SN-FA', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-19', nama: 'ESKASOFT AMZ-SP', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-20', nama: 'ESKAZYME DA CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-21', nama: 'ESKAWET WN-LF', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-22', nama: 'ESKAWET WA-M 50', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-23', nama: 'ETHYL ACETAT', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-24', nama: 'FISSAT HP CONC I', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-25', nama: 'FIX 65 A', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-26', nama: 'FRONTAGE FB-3100', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-27', nama: 'GLISERIN', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-28', nama: 'H2O2 50%', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-29', nama: 'HYBLANCO BBU NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-30', nama: 'HYBRON ABC CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-31', nama: 'HYBRON ODS POWDER', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-32', nama: 'LEUCHOPOR BAPB', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-33', nama: 'LIPOTOL SK-150', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-34', nama: 'LOCANIT WG', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-35', nama: 'LUXACID', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-36', nama: 'OXALIC ACID', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-37', nama: 'PERNAMUL 855 NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-38', nama: 'PRIMASTIFF MP', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-39', nama: 'PRIMABRITE PMS A1-R', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-40', nama: 'PVA 2488', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-41', nama: 'REMOVER GM', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-42', nama: 'RH-NB 685B-2C', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-43', nama: 'RUCOGEN SOP 200 NEW - ID', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-44', nama: 'RUCOGEN WBL', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-45', nama: 'RUCOGUARD AFR NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-46', nama: 'RUCOLASE HCC', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-47', nama: 'RUCOLIN CSM 500', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-48', nama: 'RUCO-PLAST HHL', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-49', nama: 'RUCORIT GUR NEW-ID', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-50', nama: 'RUCOSTAB OKN', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-51', nama: 'RUCOWET RDX 50', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-52', nama: 'RUCOWET VGO 50', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-53', nama: 'SERA QUEST C-BAM', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-54', nama: 'SILICONE AMZ-10', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-55', nama: 'SKY VDN NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-56', nama: 'SODA ASH', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-57', nama: 'SODIUM BIKARBONAT', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-58', nama: 'SODIUM HYDROSULFITE', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-59', nama: 'SODIUM HYDROSULFITE HANSOL', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-60', nama: 'SODIUM NITRIT', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-61', nama: 'SODIUM SULPHATE', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-62', nama: 'SOFNOL PE200W', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-63', nama: 'SOFTENER FLAKE', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-64', nama: 'SOLIDOKOLL FC AM', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-65', nama: 'SOLUSOFT NUP LIQ', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-66', nama: 'STABIROL CPN', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-67', nama: 'STARBLITZ CA', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-68', nama: 'STOCK WHITE 2 BV', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-69', nama: 'STOCK WHITE OL', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-70', nama: 'SUNSOLT LM-7', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-71', nama: 'SUNSOLT YKDB', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-72', nama: 'SUNVAC 05XT', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-73', nama: 'TERAPRINT AP', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-74', nama: 'TERAPRINT PN', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-75', nama: 'TERAPRINT RTA', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-76', nama: 'TEXPORT D-580', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-77', nama: 'THICKENER MG-20', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-78', nama: 'TRIHAND NPE', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-79', nama: 'UREA', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-80', nama: 'VEROLAN NBA', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-81', nama: 'VEROLAN NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-82', nama: 'ZDR 811', kategori: 'CHEMICAL', stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-01', nama: 'ACETONE', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-02', nama: 'ACE FILLER', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-03', nama: 'ASAM CUKA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-04', nama: 'ASAM CUKA (GLACIAL)-DK', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-05', nama: 'BELSOFT 200', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-06', nama: 'BIOPERSOL KP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-07', nama: 'BIOMEGAPAL PS 70', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-08', nama: 'BINDER PP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-09', nama: 'CEROFIL KX-18', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-10', nama: 'CITRIT ACID', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-11', nama: 'CUSO4', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-12', nama: 'DEFOAMER PHD', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-13', nama: 'DEMINOL FEOK CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-14', nama: 'DEMULGEN SA-LT', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-15', nama: 'DEXTROSE MONOHYDRATE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-16', nama: 'DYEFIX NCC NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-17', nama: 'ESKALET DA-FD', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-18', nama: 'ESKAPOL SN-FA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-19', nama: 'ESKASOFT AMZ-SP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-20', nama: 'ESKAZYME DA CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-21', nama: 'ESKAWET WN-LF', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-22', nama: 'ESKAWET WA-M 50', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-23', nama: 'ETHYL ACETAT', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-24', nama: 'FISSAT HP CONC I', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-25', nama: 'FIX 65 A', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-26', nama: 'FRONTAGE FB-3100', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-27', nama: 'GLISERIN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-28', nama: 'H2O2 50%', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-29', nama: 'HYBLANCO BBU NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-30', nama: 'HYBRON ABC CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-31', nama: 'HYBRON ODS POWDER', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-32', nama: 'LEUCHOPOR BAPB', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-33', nama: 'LIPOTOL SK-150', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-34', nama: 'LOCANIT WG', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-35', nama: 'LUXACID', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-36', nama: 'OXALIC ACID', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-37', nama: 'PERNAMUL 855 NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-38', nama: 'PRIMASTIFF MP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-39', nama: 'PRIMABRITE PMS A1-R', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-40', nama: 'PVA 2488', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-41', nama: 'REMOVER GM', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-42', nama: 'RH-NB 685B-2C', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-43', nama: 'RUCOGEN SOP 200 NEW - ID', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-44', nama: 'RUCOGEN WBL', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-45', nama: 'RUCOGUARD AFR NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-46', nama: 'RUCOLASE HCC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-47', nama: 'RUCOLIN CSM 500', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-48', nama: 'RUCO-PLAST HHL', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-49', nama: 'RUCORIT GUR NEW-ID', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-50', nama: 'RUCOSTAB OKN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-51', nama: 'RUCOWET RDX 50', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-52', nama: 'RUCOWET VGO 50', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-53', nama: 'SERA QUEST C-BAM', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-54', nama: 'SILICONE AMZ-10', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-55', nama: 'SKY VDN NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-56', nama: 'SODA ASH', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-57', nama: 'SODIUM BIKARBONAT', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-58', nama: 'SODIUM HYDROSULFITE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-59', nama: 'SODIUM HYDROSULFITE HANSOL', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-60', nama: 'SODIUM NITRIT', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-61', nama: 'SODIUM SULPHATE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-62', nama: 'SOFNOL PE200W', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-63', nama: 'SOFTENER FLAKE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-64', nama: 'SOLIDOKOLL FC AM', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-65', nama: 'SOLUSOFT NUP LIQ', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-66', nama: 'STABIROL CPN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-67', nama: 'STARBLITZ CA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-68', nama: 'STOCK WHITE 2 BV', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-69', nama: 'STOCK WHITE OL', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-70', nama: 'SUNSOLT LM-7', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-71', nama: 'SUNSOLT YKDB', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-72', nama: 'SUNVAC 05XT', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-73', nama: 'TERAPRINT AP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-74', nama: 'TERAPRINT PN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-75', nama: 'TERAPRINT RTA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-76', nama: 'TEXPORT D-580', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-77', nama: 'THICKENER MG-20', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-78', nama: 'TRIHAND NPE', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-79', nama: 'UREA', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-80', nama: 'VEROLAN NBA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-81', nama: 'VEROLAN NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-82', nama: 'ZDR 811', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
 ];
 
 const PENGATURAN_AWAL = {
@@ -174,40 +174,24 @@ const BADGE_STATUS = {
   Dibatalkan: 'badge-batal',
 };
 
-/* Pilihan kemasan per obat (seperti pilih ukuran): "kali" = berapa unit stok
-   yang dipakai per kemasan. */
+/* Satu-satunya "kemasan" adalah satuan item itu sendiri (box/drum):
+   "kali" = berapa unit stok yang dipakai per satuan (= 1). */
 function kemasanOptions(o) {
   if (!o) return [];
-  if (o.satuan === 'KG') return [{ label: 'KG', kali: 1 }];
-  if (o.satuan === 'strip')
-    return [
-      { label: '1 strip', kali: 1 },
-      { label: '1 box (10 strip)', kali: 10 },
-    ];
-  if (o.satuan === 'botol')
-    return [
-      { label: '1 botol', kali: 1 },
-      { label: '3 botol', kali: 3 },
-    ];
-  return [
-    { label: '1 box', kali: 1 },
-    { label: '3 box', kali: 3 },
-  ];
+  return [{ label: o.satuan || 'drum', kali: 1 }];
 }
 
-/* Ikon obat sederhana (kapsul) untuk gambar produk */
-function IkonObat() {
-  return (
-    <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-      <g transform="rotate(-38 60 60)">
-        <rect x="28" y="46" width="64" height="28" rx="14" fill="#ffffff" />
-        <path d="M60 46h18a14 14 0 0 1 0 28H60z" fill="#16a34a" />
-        <rect x="28" y="46" width="64" height="28" rx="14" stroke="#0b3d2e" strokeWidth="4" />
-      </g>
-      <circle cx="88" cy="30" r="10" fill="#ffffff" stroke="#0b3d2e" strokeWidth="3" />
-      <circle cx="34" cy="88" r="7" fill="#ffffff" stroke="#0b3d2e" strokeWidth="3" />
-    </svg>
-  );
+/* Batas maks pembelian 5 ton (5000 KG), dihitung dari berat per satuan.
+   Bila berat belum diisi admin (0), tidak ada batas KG. */
+function maksBeli(o) {
+  const b = Number(o && o.berat) || 0;
+  if (b > 0) return Math.floor(5000 / b);
+  return Infinity;
+}
+
+/* Logo DUNIATEX untuk gambar produk */
+function LogoDuniatex() {
+  return <img src="/logo-duniatex.jpg" alt="DUNIATEX" className="logo-img" />;
 }
 
 function bintang(rating) {
@@ -475,8 +459,9 @@ export default function Home() {
       alert(`Stok ${o.nama} hanya ${o.stok} ${o.satuan}.`);
       return;
     }
-    if (o.satuan === 'KG' && sudahUnit + k.kali * jumlah > 5000) {
-      alert('Maksimal pembelian 5 ton (5000 KG) per item.');
+    const maks = maksBeli(o);
+    if (sudahUnit + k.kali * jumlah > maks) {
+      alert(`Maksimal 5 ton per item (maks ${maks} ${o.satuan}).`);
       return;
     }
     const baru = ada
@@ -501,8 +486,9 @@ export default function Home() {
       alert(`Stok ${o.nama} hanya ${o.stok} ${o.satuan}.`);
       return;
     }
-    if (o.satuan === 'KG' && unitLain + k.kali * qtyBaru > 5000) {
-      alert('Maksimal pembelian 5 ton (5000 KG) per item.');
+    const maks = maksBeli(o);
+    if (unitLain + k.kali * qtyBaru > maks) {
+      alert(`Maksimal 5 ton per item (maks ${maks} ${o.satuan}).`);
       return;
     }
     simpanKeranjang(
@@ -641,7 +627,7 @@ export default function Home() {
     setFormObat(
       item
         ? { ...item }
-        : { id: '', nama: '', kategori: KATEGORI[0], stok: '', satuan: 'KG', deskripsi: '' }
+        : { id: '', nama: '', kategori: KATEGORI[0], stok: '', satuan: 'drum', berat: 0, deskripsi: '' }
     );
   }
   async function simpanFormObat(e) {
@@ -649,8 +635,9 @@ export default function Home() {
     const f = formObat;
     const nama = (f.nama || '').trim();
     const stok = Number(f.stok);
-    if (!nama || !f.kategori || !f.satuan || !(stok >= 0)) {
-      setPesanObat('Isi nama, kategori, satuan, dan stok (>= 0) dengan benar.');
+    const berat = Number(f.berat);
+    if (!nama || !f.kategori || !['box', 'drum'].includes(f.satuan) || !(stok >= 0) || !(berat >= 0)) {
+      setPesanObat('Isi nama, kategori, satuan (box/drum), stok (>= 0), dan berat per satuan (>= 0) dengan benar.');
       return;
     }
     const db = getDb();
@@ -663,6 +650,7 @@ export default function Home() {
       kategori: f.kategori,
       stok,
       satuan: f.satuan,
+      berat,
       deskripsi: (f.deskripsi || '').trim(),
       populer: !!f.populer,
       baru: !!f.baru,
@@ -825,7 +813,7 @@ export default function Home() {
     return (
       <div className="login-box">
         <div className="login-logo">
-          <div className="logo-mark">+</div>
+          <img src="/logo-duniatex.jpg" alt="DUNIATEX" className="logo-mark-img" />
           <h1>Gudang Obat</h1>
           <p>Belanja obat per item, mudah dan cepat.</p>
         </div>
@@ -969,7 +957,7 @@ export default function Home() {
     return (
       <div key={o.id} className="obat-card" onClick={() => bukaDetail(o.id)}>
         <div className="obat-img">
-          <IkonObat />
+          <LogoDuniatex />
           <button
             type="button"
             className="fav-badge"
@@ -988,7 +976,7 @@ export default function Home() {
         <div className="obat-foot">
           <div>
             <div className={`obat-stok ${o.stok <= 0 ? 'out' : o.stok <= STOK_TIPIS ? 'low' : 'ok'}`}>
-              {o.stok <= 0 ? 'Stok habis' : `Stok: ${o.stok}`}
+              {o.stok <= 0 ? 'Stok habis' : `Stok: ${o.stok} ${o.satuan}`}
             </div>
           </div>
           <button
@@ -1089,7 +1077,7 @@ export default function Home() {
     <>
       <header className="header">
         <div className="header-inner">
-          <div className="logo-mark">+</div>
+          <img src="/logo-duniatex.jpg" alt="DUNIATEX" className="logo-mark-img" />
           <div className="header-title">
             <h1>{pengaturan.namaToko}</h1>
             <p>{user.peran === 'admin' ? 'Admin Gudang Obat' : `Halo, ${user.nama}`}</p>
@@ -1180,13 +1168,18 @@ export default function Home() {
                   ‹ Kembali
                 </button>
                 <div className="detail-img">
-                  <IkonObat />
+                  <LogoDuniatex />
                 </div>
                 <span className="detail-cat">{detailObat.kategori}</span>
                 <h2 className="detail-name">{detailObat.nama}</h2>
                 <p className="detail-sub">
                   {detailObat.stok > 0 ? `Stok tersedia: ${detailObat.stok} ${detailObat.satuan}` : 'Stok sedang habis'}
                 </p>
+                {Number(detailObat.berat) > 0 && (
+                  <p className="muted">
+                    1 {detailObat.satuan} = {detailObat.berat} KG
+                  </p>
+                )}
                 <div className="detail-price-row">
                   <div className="stars">
                     {bintang(detailObat.rating)} <small>({detailObat.ulasan})</small>
@@ -1194,75 +1187,41 @@ export default function Home() {
                 </div>
                 <p className="muted">{detailObat.deskripsi}</p>
 
-                {kemasanOptions(detailObat).length > 1 && (
-                  <>
-                    <div className="detail-label">Pilih Kemasan</div>
-                    <div className="kemasan-row">
-                      {kemasanOptions(detailObat).map((k, i) => (
-                        <button
-                          key={k.label}
-                          type="button"
-                          className={`kemasan-chip${detailKemasan === i ? ' active' : ''}`}
-                          onClick={() => setDetailKemasan(i)}
-                        >
-                          {k.label}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-
                 <div className="detail-label">Jumlah</div>
-                {detailObat.satuan === 'KG' ? (
-                  <div className="qty-row">
-                    <input
-                      type="number"
-                      className="qty-input"
-                      min="1"
-                      max="5000"
-                      inputMode="numeric"
-                      value={detailQty}
-                      placeholder="Ketik jumlah KG"
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === '') {
-                          setDetailQty('');
-                          return;
-                        }
-                        const v = Math.floor(Number(raw));
-                        if (Number.isNaN(v)) return;
-                        const maks = Math.max(1, Math.min(5000, detailObat.stok || 5000));
-                        setDetailQty(Math.max(1, Math.min(maks, v)));
-                      }}
-                      onBlur={() => {
-                        if (detailQty === '' || detailQty < 1) setDetailQty(1);
-                      }}
-                    />
-                    <span className="muted">KG (maks 5 ton)</span>
-                  </div>
-                ) : (
-                  <div className="qty-row">
-                    <button
-                      type="button"
-                      className="qty-btn"
-                      onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
-                    >
-                      −
-                    </button>
-                    <span className="qty-num">{detailQty}</span>
-                    <button
-                      type="button"
-                      className="qty-btn"
-                      onClick={() => {
-                        const k = hargaKemasan(detailObat, detailKemasan);
-                        const maks = Math.max(1, Math.floor(detailObat.stok / k.kali));
-                        setDetailQty(Math.min(maks, detailQty + 1));
-                      }}
-                    >
-                      +
-                    </button>
-                  </div>
-                )}
+                <div className="qty-row">
+                  <input
+                    type="number"
+                    className="qty-input"
+                    min="1"
+                    max={Number.isFinite(maksBeli(detailObat)) ? maksBeli(detailObat) : undefined}
+                    inputMode="numeric"
+                    value={detailQty}
+                    placeholder={`Ketik jumlah ${detailObat.satuan}`}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '') {
+                        setDetailQty('');
+                        return;
+                      }
+                      const v = Math.floor(Number(raw));
+                      if (Number.isNaN(v)) return;
+                      const batasKg = maksBeli(detailObat);
+                      const batas = Number.isFinite(batasKg)
+                        ? Math.min(batasKg, detailObat.stok || batasKg)
+                        : detailObat.stok || Infinity;
+                      const maks = Math.max(1, batas);
+                      setDetailQty(Math.max(1, Math.min(maks, v)));
+                    }}
+                    onBlur={() => {
+                      if (detailQty === '' || detailQty < 1) setDetailQty(1);
+                    }}
+                  />
+                  <span className="muted">
+                    {Number(detailObat.berat) > 0
+                      ? `${detailObat.satuan} (maks 5 ton = ${maksBeli(detailObat)} ${detailObat.satuan})`
+                      : `${detailObat.satuan} — berat per ${detailObat.satuan} belum diisi admin`}
+                  </span>
+                </div>
 
                 <div className="detail-actions">
                   <button
@@ -1554,14 +1513,27 @@ export default function Home() {
                         </select>
                       </div>
                     </div>
-                    <div className="field">
-                      <label>Stok</label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={formObat.stok}
-                        onChange={(e) => setFormObat({ ...formObat, stok: e.target.value })}
-                      />
+                    <div className="field-row">
+                      <div className="field">
+                        <label>Stok ({formObat.satuan || 'drum'})</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={formObat.stok}
+                          onChange={(e) => setFormObat({ ...formObat, stok: e.target.value })}
+                        />
+                      </div>
+                      <div className="field">
+                        <label>Berat per satuan (KG)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={formObat.berat ?? 0}
+                          onChange={(e) => setFormObat({ ...formObat, berat: e.target.value })}
+                          placeholder="0 = belum diisi"
+                        />
+                      </div>
                     </div>
                     <div className="field">
                       <label>Deskripsi Singkat</label>
@@ -1601,7 +1573,8 @@ export default function Home() {
                               <span className="muted">{o.kategori}</span>
                             </td>
                             <td className="num">
-                              <b style={{ color: o.stok <= STOK_TIPIS ? 'var(--red)' : 'inherit' }}>{o.stok}</b>
+                              <b style={{ color: o.stok <= STOK_TIPIS ? 'var(--red)' : 'inherit' }}>{o.stok}</b>{' '}
+                              {o.satuan}
                             </td>
                             <td>
                               <div style={{ display: 'flex', gap: 4 }}>
