@@ -232,9 +232,6 @@ export default function Home() {
   const [katAktif, setKatAktif] = useState('Semua');
 
   // Checkout
-  const [coNama, setCoNama] = useState('');
-  const [coHp, setCoHp] = useState('');
-  const [coAlamat, setCoAlamat] = useState('');
   const [errCo, setErrCo] = useState('');
   const [orderSukses, setOrderSukses] = useState(null);
 
@@ -511,12 +508,7 @@ export default function Home() {
       setErrCo('Keranjang masih kosong.');
       return;
     }
-    const nama = coNama.trim();
-    const hp = coHp.trim();
-    if (!nama || !hp || !coAlamat.trim()) {
-      setErrCo('Isi nama, nomor HP, dan alamat/catatan.');
-      return;
-    }
+    // Pesanan dibuat langsung dari akun yang login — tanpa isi form
     // Cek stok masih cukup (dihitung per unit stok)
     for (const k of keranjang) {
       const o = cariObat(k.id);
@@ -546,9 +538,9 @@ export default function Home() {
       tanggal: tgl,
       jam: jamSekarang(),
       username: user.username,
-      pelanggan: nama,
-      hp,
-      alamat: coAlamat.trim(),
+      pelanggan: user.nama,
+      hp: '',
+      alamat: '',
       items,
       status: 'Menunggu',
       dibuatPada: serverTimestamp(),
@@ -565,8 +557,6 @@ export default function Home() {
       return;
     }
     simpanKeranjang([]);
-    setCoHp('');
-    setCoAlamat('');
     setOrderSukses(order);
     setTab('pesanan');
   }
@@ -791,12 +781,6 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
-  useEffect(() => {
-    if (user && user.peran === 'pelanggan') {
-      setCoNama(user.nama || '');
-    }
-  }, [user]);
-
   if (!ready) {
     return (
       <div className="wrap">
@@ -1017,10 +1001,12 @@ export default function Home() {
             </div>
           </div>
         ))}
-        <p className="muted" style={{ margin: '4px 0 0' }}>
-          {p.alamat}
-          {p.hp ? ` • HP: ${p.hp}` : ''}
-        </p>
+        {(p.alamat || p.hp) && (
+          <p className="muted" style={{ margin: '4px 0 0' }}>
+            {p.alamat}
+            {p.hp ? ` • HP: ${p.hp}` : ''}
+          </p>
+        )}
         <div className="order-actions">
           {isAdmin && p.status === 'Menunggu' && (
             <>
@@ -1316,28 +1302,6 @@ export default function Home() {
                     <form className="card" onSubmit={handleCheckout}>
                       <h3>Checkout</h3>
                       {errCo && <div className="error">{errCo}</div>}
-                      <div className="field">
-                        <label>Nama Penerima</label>
-                        <input value={coNama} onChange={(e) => setCoNama(e.target.value)} placeholder="Nama lengkap" />
-                      </div>
-                      <div className="field">
-                        <label>Nomor HP</label>
-                        <input
-                          value={coHp}
-                          onChange={(e) => setCoHp(e.target.value)}
-                          placeholder="08xxxxxxxxxx"
-                          inputMode="tel"
-                        />
-                      </div>
-                      <div className="field">
-                        <label>Alamat / Catatan</label>
-                        <textarea
-                          value={coAlamat}
-                          onChange={(e) => setCoAlamat(e.target.value)}
-                          placeholder="Alamat pengiriman atau catatan lainnya"
-                          rows={3}
-                        />
-                      </div>
                       <button className="btn btn-primary" type="submit">
                         Buat Pesanan
                       </button>
