@@ -542,7 +542,7 @@ export default function Home() {
       hp: '',
       alamat: '',
       items,
-      status: 'Menunggu',
+      status: 'Diproses',
       dibuatPada: serverTimestamp(),
     };
     const db = getDb();
@@ -551,7 +551,13 @@ export default function Home() {
       return;
     }
     try {
-      await setDoc(doc(db, 'pesanan', nomor), order);
+      // Pesanan langsung terkonfirmasi: order + kurangi stok dalam satu batch
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'pesanan', nomor), order);
+      for (const it of items) {
+        batch.update(doc(db, 'obat', it.id), { stok: increment(-(it.units || it.qty)) });
+      }
+      await batch.commit();
     } catch {
       setErrCo('Gagal membuat pesanan. Periksa koneksi lalu coba lagi.');
       return;
@@ -1008,16 +1014,6 @@ export default function Home() {
           </p>
         )}
         <div className="order-actions">
-          {isAdmin && p.status === 'Menunggu' && (
-            <>
-              <button type="button" className="btn btn-green btn-small" onClick={() => ubahStatus(p, 'Diproses')}>
-                Konfirmasi
-              </button>
-              <button type="button" className="btn btn-danger btn-small" onClick={() => ubahStatus(p, 'Dibatalkan')}>
-                Batalkan
-              </button>
-            </>
-          )}
           {isAdmin && p.status === 'Diproses' && (
             <>
               <button type="button" className="btn btn-green btn-small" onClick={() => ubahStatus(p, 'Selesai')}>
@@ -1240,7 +1236,7 @@ export default function Home() {
                 </div>
                 {orderSukses && (
                   <div className="success">
-                    Pesanan <b>{orderSukses.nomor}</b> berhasil dibuat! Status: Menunggu konfirmasi admin.
+                    Pesanan <b>{orderSukses.nomor}</b> berhasil dibuat! Status: Diproses — stok sudah berkurang otomatis.
                     <a
                       className="wa-btn"
                       href={`https://wa.me/${pengaturan.waAdmin}?text=${encodeURIComponent(
@@ -1404,8 +1400,7 @@ export default function Home() {
                   <h3>Semua Pesanan</h3>
                 </div>
                 <p className="muted">
-                  Stok berkurang otomatis saat pesanan dikonfirmasi. Kalau pesanan yang sudah dikonfirmasi
-                  dibatalkan, stok dikembalikan.
+                  Stok berkurang otomatis saat pesanan dibuat. Kalau pesanan dibatalkan, stok dikembalikan.
                 </p>
                 {pesanan.length === 0 ? (
                   <div className="card">
