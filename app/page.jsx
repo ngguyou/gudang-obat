@@ -162,6 +162,7 @@ export default function Dashboard() {
   const [toast, setToast] = useState('');
   const [installEvt, setInstallEvt] = useState(null);
   const [installTutup, setInstallTutup] = useState(false);
+  const [tanyaBatal, setTanyaBatal] = useState(null);
   const toastTimer = useRef(null);
   const formAturSync = useRef(false);
 
@@ -263,7 +264,6 @@ export default function Dashboard() {
   /* ---------- Pesanan: ubah status (pola sama seperti aplikasi toko) ---------- */
   async function ubahStatus(order, statusBaru) {
     if (order.status === 'Selesai' || order.status === 'Dibatalkan') return;
-    if (statusBaru === 'Dibatalkan' && !window.confirm(`Batalkan pesanan ${order.nomor}? Stok akan dikembalikan.`)) return;
     const db = getDb();
     if (!db) {
       alert('Tidak tersambung ke server.');
@@ -293,6 +293,7 @@ export default function Dashboard() {
         }
       }
       await batch.commit();
+      setTanyaBatal(null);
       showToast(
         statusBaru === 'Selesai'
           ? `Pesanan ${order.nomor} ditandai selesai.`
@@ -412,9 +413,16 @@ export default function Dashboard() {
               <button
                 type="button"
                 className="btn-aksi red"
-                onClick={() => ubahStatus(p, 'Dibatalkan')}
+                onClick={() => {
+                  if (tanyaBatal === p.nomor) {
+                    setTanyaBatal(null);
+                    ubahStatus(p, 'Dibatalkan');
+                  } else {
+                    setTanyaBatal(p.nomor);
+                  }
+                }}
               >
-                <IconX size={15} /> Batalkan
+                <IconX size={15} /> {tanyaBatal === p.nomor ? 'Yakin batalkan?' : 'Batalkan'}
               </button>
             ) : null}
           </div>
