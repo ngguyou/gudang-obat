@@ -36,6 +36,12 @@ function fmtTanggal(iso) {
 function rupiah(n) {
   return 'Rp' + Number(n || 0).toLocaleString('id-ID');
 }
+function labelBayar(bayar) {
+  if (bayar === 'tunai') return 'Tunai';
+  if (bayar === 'voucher') return 'Voucher (Gratis)';
+  if (bayar === 'qris') return 'QRIS';
+  return bayar || '-';
+}
 function sapaan() {
   const h = new Date().getHours();
   if (h < 11) return 'Selamat pagi';
@@ -385,7 +391,7 @@ export default function Dashboard() {
           <div>
             <div className="order-total">{rupiah(p.total)}</div>
             <div className="order-meta">
-              {p.pembayaran || '-'}
+              {labelBayar(p.pembayaran)}
               {p.hp ? ` • ${p.hp}` : ''}
             </div>
             {p.alamat ? <div className="order-meta">{p.alamat}</div> : null}
