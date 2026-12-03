@@ -1,6 +1,6 @@
-/* Gudang Obat — Service Worker (network-first untuk halaman, cache-first untuk aset) */
-const CACHE_NAME = 'gudang-obat-v3';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/logo-duniatex.jpg'];
+/* Tahu Bakso Paang — Service Worker (network-first untuk halaman, cache-first untuk aset) */
+const CACHE_NAME = 'tahu-bakso-v1';
+const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/logo-campur-sari.png', '/poster-tahu-bakso-paang.jpg', '/menu/taso-keju.jpg', '/menu/taso-jamur.jpg', '/menu/taso-mercon.jpg', '/menu/taso-sosis.jpg', '/menu/tahu-bakso-frozen.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

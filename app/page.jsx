@@ -15,111 +15,47 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 
-/* ================= Kunci localStorage (hanya yang per perangkat) =================
-   Data bersama (obat, akun, pesanan, pengaturan) kini di Firestore proyek
-   "Gudang Obat" (gudang-obat1) supaya pesanan dari HP mana pun terlihat admin.
+/* ================= Tahu Bakso Paang (merek Campur Sari) =================
+   Data bersama (menu, akun, pesanan, pengaturan) di Firestore proyek
+   gudang-obat1 supaya pesanan dari HP mana pun terlihat admin.
    Yang tetap di localStorage: keranjang, favorit, dan sesi login. */
 const LS = {
-  keranjang: 'gudang-obat-keranjang',
-  favorit: 'gudang-obat-favorit',
-  sesi: 'gudang-obat-sesi',
+  keranjang: 'tahu-bakso-paang-keranjang',
+  favorit: 'tahu-bakso-paang-favorit',
+  sesi: 'tahu-bakso-paang-sesi',
 };
 
-const KATEGORI = ['CHEMICAL'];
-const SATUAN = ['box', 'drum', 'drigen'];
+const KATEGORI = ['Taso', 'Frozen Food'];
+const MAKS_PER_ITEM = 100; // maks 100 pcs/pack per item
 const STOK_TIPIS = 10; // stok <= 10 dianggap menipis
 
-/* ================= DATA CONTOH — bisa diubah admin lewat Kelola Obat ================= */
-const OBAT_CONTOH = [
-  { id: 'chem-01', nama: 'ACETONE', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-02', nama: 'ACE FILLER', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-03', nama: 'ASAM CUKA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-04', nama: 'ASAM CUKA (GLACIAL)-DK', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-05', nama: 'BELSOFT 200', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-06', nama: 'BIOPERSOL KP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-07', nama: 'BIOMEGAPAL PS 70', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-08', nama: 'BINDER PP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-09', nama: 'CEROFIL KX-18', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-10', nama: 'CITRIT ACID', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-11', nama: 'CUSO4', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-12', nama: 'DEFOAMER PHD', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-13', nama: 'DEMINOL FEOK CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-14', nama: 'DEMULGEN SA-LT', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-15', nama: 'DEXTROSE MONOHYDRATE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-16', nama: 'DYEFIX NCC NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-17', nama: 'ESKALET DA-FD', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-18', nama: 'ESKAPOL SN-FA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-19', nama: 'ESKASOFT AMZ-SP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-20', nama: 'ESKAZYME DA CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-21', nama: 'ESKAWET WN-LF', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-22', nama: 'ESKAWET WA-M 50', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-23', nama: 'ETHYL ACETAT', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-24', nama: 'FISSAT HP CONC I', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-25', nama: 'FIX 65 A', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-26', nama: 'FRONTAGE FB-3100', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-27', nama: 'GLISERIN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-28', nama: 'H2O2 50%', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-29', nama: 'HYBLANCO BBU NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-30', nama: 'HYBRON ABC CONC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-31', nama: 'HYBRON ODS POWDER', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-32', nama: 'LEUCHOPOR BAPB', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-33', nama: 'LIPOTOL SK-150', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-34', nama: 'LOCANIT WG', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-35', nama: 'LUXACID', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-36', nama: 'OXALIC ACID', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-37', nama: 'PERNAMUL 855 NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-38', nama: 'PRIMASTIFF MP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-39', nama: 'PRIMABRITE PMS A1-R', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-40', nama: 'PVA 2488', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-41', nama: 'REMOVER GM', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-42', nama: 'RH-NB 685B-2C', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-43', nama: 'RUCOGEN SOP 200 NEW - ID', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-44', nama: 'RUCOGEN WBL', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-45', nama: 'RUCOGUARD AFR NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-46', nama: 'RUCOLASE HCC', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-47', nama: 'RUCOLIN CSM 500', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-48', nama: 'RUCO-PLAST HHL', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-49', nama: 'RUCORIT GUR NEW-ID', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-50', nama: 'RUCOSTAB OKN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-51', nama: 'RUCOWET RDX 50', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-52', nama: 'RUCOWET VGO 50', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-53', nama: 'SERA QUEST C-BAM', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-54', nama: 'SILICONE AMZ-10', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-55', nama: 'SKY VDN NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-56', nama: 'SODA ASH', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-57', nama: 'SODIUM BIKARBONAT', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-58', nama: 'SODIUM HYDROSULFITE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-59', nama: 'SODIUM HYDROSULFITE HANSOL', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-60', nama: 'SODIUM NITRIT', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-61', nama: 'SODIUM SULPHATE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-62', nama: 'SOFNOL PE200W', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-63', nama: 'SOFTENER FLAKE', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-64', nama: 'SOLIDOKOLL FC AM', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-65', nama: 'SOLUSOFT NUP LIQ', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-66', nama: 'STABIROL CPN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-67', nama: 'STARBLITZ CA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-68', nama: 'STOCK WHITE 2 BV', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-69', nama: 'STOCK WHITE OL', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-70', nama: 'SUNSOLT LM-7', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-71', nama: 'SUNSOLT YKDB', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-72', nama: 'SUNVAC 05XT', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-73', nama: 'TERAPRINT AP', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-74', nama: 'TERAPRINT PN', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-75', nama: 'TERAPRINT RTA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-76', nama: 'TEXPORT D-580', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-77', nama: 'THICKENER MG-20', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-78', nama: 'TRIHAND NPE', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-79', nama: 'UREA', kategori: 'CHEMICAL', stok: 0, satuan: 'box', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-80', nama: 'VEROLAN NBA', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-81', nama: 'VEROLAN NEW', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
-  { id: 'chem-82', nama: 'ZDR 811', kategori: 'CHEMICAL', stok: 0, satuan: 'drum', berat: 0, deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+/* Pilihan kemasan: harga per pcs TETAP, hanya beda kemasan.
+   Taso: Satuan / Kemasan Vakum (Frozen). Frozen: hanya Kemasan Vakum. */
+function kemasanOptions(m) {
+  if (!m) return [];
+  if (m.kategori === 'Taso') return [{ label: 'Satuan' }, { label: 'Kemasan Vakum (Frozen)' }];
+  return [{ label: 'Kemasan Vakum' }];
+}
+
+/* ================= MENU ASLI (foto asli user, harga asli Rp2.000/pcs) =================
+   Harga frozen pack Rp20.000 (isi 10 pcs) adalah asumsi — PERLU konfirmasi user.
+   Stok awal 100 per item (placeholder, admin bisa ubah di Kelola Menu). */
+const MENU_CONTOH = [
+  { id: 'menu-01', nama: 'Taso Keju', kategori: 'Taso', harga: 2000, stok: 100, satuan: 'pcs', foto: '/menu/taso-keju.jpg', deskripsi: 'Tahu bakso isi 4 dengan topping keju, lengkap dengan saus.', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'menu-02', nama: 'Taso Jamur', kategori: 'Taso', harga: 2000, stok: 100, satuan: 'pcs', foto: '/menu/taso-jamur.jpg', deskripsi: 'Tahu bakso isi 4 dengan topping jamur, lengkap dengan saus.', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'menu-03', nama: 'Taso Mercon', kategori: 'Taso', harga: 2000, stok: 100, satuan: 'pcs', foto: '/menu/taso-mercon.jpg', deskripsi: 'Tahu bakso isi 4 dengan irisan cabai, pedas nampol, lengkap dengan saus.', populer: true, baru: false, rating: 0, ulasan: 0 },
+  { id: 'menu-04', nama: 'Taso Sosis', kategori: 'Taso', harga: 2000, stok: 100, satuan: 'pcs', foto: '/menu/taso-sosis.jpg', deskripsi: 'Tahu bakso isi 4 dengan irisan sosis, lengkap dengan saus.', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'menu-05', nama: 'Tahu Bakso Frozen (Kemasan Vakum, isi 10 pcs)', kategori: 'Frozen Food', harga: 20000, stok: 100, satuan: 'pack', foto: '/menu/tahu-bakso-frozen.jpg', deskripsi: 'Tahu bakso kemasan vakum isi 10 pcs — awet dan praktis, tinggal kukus atau goreng di rumah.', populer: false, baru: true, rating: 0, ulasan: 0 },
 ];
+
+const FOTO_MENU = MENU_CONTOH.map((m) => m.foto);
 
 const PENGATURAN_AWAL = {
   adminUser: 'admin',
   adminPass: 'admin123',
-  namaToko: 'Gudang Obat',
-  waAdmin: '6281234567890',
+  namaToko: 'Tahu Bakso Paang',
+  waAdmin: '6282220753165',
+  alamatToko: 'Purworejo, Jawa Tengah (alamat lengkap menyusul)',
 };
 
 /* ================= Helper ================= */
@@ -151,6 +87,9 @@ function fmtTanggal(iso) {
   const p = iso.split('-');
   return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
 }
+function rupiah(n) {
+  return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+}
 function csvEscape(v) {
   const s = String(v ?? '');
   return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -174,26 +113,6 @@ const BADGE_STATUS = {
   Dibatalkan: 'badge-batal',
 };
 
-/* Satu-satunya "kemasan" adalah satuan item itu sendiri (box/drum):
-   "kali" = berapa unit stok yang dipakai per satuan (= 1). */
-function kemasanOptions(o) {
-  if (!o) return [];
-  return [{ label: o.satuan || 'drum', kali: 1 }];
-}
-
-/* Batas maks pembelian 5 ton (5000 KG), dihitung dari berat per satuan.
-   Bila berat belum diisi admin (0), tidak ada batas KG. */
-function maksBeli(o) {
-  const b = Number(o && o.berat) || 0;
-  if (b > 0) return Math.floor(5000 / b);
-  return Infinity;
-}
-
-/* Logo DUNIATEX untuk gambar produk */
-function LogoDuniatex() {
-  return <img src="/logo-duniatex.jpg" alt="DUNIATEX" className="logo-img" />;
-}
-
 function bintang(rating) {
   const penuh = Math.round(rating || 0);
   return '★'.repeat(penuh) + '☆'.repeat(Math.max(0, 5 - penuh));
@@ -202,21 +121,22 @@ function bintang(rating) {
 export default function Home() {
   const [ready, setReady] = useState(false);
   const [errFb, setErrFb] = useState(''); // pesan bila Firebase tidak bisa dijangkau
-  const seedObatRef = useRef(false); // cegah seed obat contoh berulang
+  const seedMenuRef = useRef(false); // cegah seed menu contoh berulang
   const [user, setUser] = useState(null); // { username, nama, peran: 'admin' | 'pelanggan' }
-  const [obat, setObat] = useState([]);
+  const [menu, setMenu] = useState([]);
   const [akun, setAkun] = useState([]);
   const [pesanan, setPesanan] = useState([]);
   const [keranjang, setKeranjang] = useState([]); // [{ id, kemasanIdx, qty }]
-  const [favorit, setFavorit] = useState([]); // [obatId]
+  const [favorit, setFavorit] = useState([]); // [menuId]
   const [pengaturan, setPengaturan] = useState(PENGATURAN_AWAL);
+  const [showInfo, setShowInfo] = useState(false);
 
-  // Detail obat (halaman detail saat kartu diklik)
+  // Detail menu (halaman detail saat kartu diklik)
   const [detailId, setDetailId] = useState(null);
   const [detailKemasan, setDetailKemasan] = useState(0);
   const [detailQty, setDetailQty] = useState(1);
 
-  // Tab: pelanggan = katalog | keranjang | pesanan ; admin = dashboard | pesanan | obat | rekap | pengaturan
+  // Tab: pelanggan = katalog | keranjang | pesanan ; admin = dashboard | pesanan | menu | rekap | pengaturan
   const [tab, setTab] = useState('katalog');
 
   // Auth
@@ -234,11 +154,15 @@ export default function Home() {
   // Checkout
   const [errCo, setErrCo] = useState('');
   const [orderSukses, setOrderSukses] = useState(null);
+  const [coNama, setCoNama] = useState('');
+  const [coHp, setCoHp] = useState('');
+  const [coAlamat, setCoAlamat] = useState('');
+  const [bayar, setBayar] = useState('Tunai'); // Tunai | Transfer | QRIS
 
-  // Kelola obat
-  const [formObat, setFormObat] = useState(null); // null = form tertutup; { ... } = tambah/edit
-  const [stokMasuk, setStokMasuk] = useState({}); // { obatId: jumlah }
-  const [pesanObat, setPesanObat] = useState('');
+  // Kelola menu
+  const [formMenu, setFormMenu] = useState(null); // null = form tertutup; { ... } = tambah/edit
+  const [stokMasuk, setStokMasuk] = useState({}); // { menuId: jumlah }
+  const [pesanMenu, setPesanMenu] = useState('');
 
   // Rekap
   const [tglRekap, setTglRekap] = useState(hariIni());
@@ -247,6 +171,7 @@ export default function Home() {
   // Pengaturan admin
   const [setNamaToko, setSetNamaToko] = useState('');
   const [setWa, setSetWa] = useState('');
+  const [setAlamat, setSetAlamat] = useState('');
   const [passLama, setPassLama] = useState('');
   const [passBaru, setPassBaru] = useState('');
   const [passKonfirm, setPassKonfirm] = useState('');
@@ -270,24 +195,24 @@ export default function Home() {
       return;
     }
 
-    // Obat: dengarkan real-time, urut sesuai daftar contoh; seed bila koleksi kosong.
-    const unsubObat = onSnapshot(
-      query(collection(db, 'obat'), orderBy('urutan')),
+    // Menu: dengarkan real-time, urut sesuai daftar contoh; seed bila koleksi kosong.
+    const unsubMenu = onSnapshot(
+      query(collection(db, 'menu'), orderBy('urutan')),
       (snap) => {
-        if (snap.empty && !seedObatRef.current) {
-          seedObatRef.current = true;
+        if (snap.empty && !seedMenuRef.current) {
+          seedMenuRef.current = true;
           const batch = writeBatch(db);
-          OBAT_CONTOH.forEach((o, i) => {
-            batch.set(doc(db, 'obat', o.id), { ...o, urutan: i, dibuatPada: serverTimestamp() });
+          MENU_CONTOH.forEach((m, i) => {
+            batch.set(doc(db, 'menu', m.id), { ...m, urutan: i, dibuatPada: serverTimestamp() });
           });
           batch.commit().catch(() => {});
           return;
         }
-        setObat(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setMenu(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
         setReady(true);
       },
       () => {
-        setErrFb('Tidak bisa memuat data obat dari server. Periksa koneksi internet lalu buka ulang aplikasi.');
+        setErrFb('Tidak bisa memuat data menu dari server. Periksa koneksi internet lalu buka ulang aplikasi.');
         setReady(true);
       }
     );
@@ -310,7 +235,7 @@ export default function Home() {
       () => {}
     );
 
-    // Pengaturan: dengarkan doc utama; seed admin/admin123 bila belum ada.
+    // Pengaturan: dengarkan doc utama; seed bila belum ada.
     const unsubPengaturan = onSnapshot(
       doc(db, 'pengaturan', 'utama'),
       (snap) => {
@@ -325,7 +250,7 @@ export default function Home() {
     );
 
     return () => {
-      unsubObat();
+      unsubMenu();
       unsubPesanan();
       unsubAkun();
       unsubPengaturan();
@@ -334,7 +259,7 @@ export default function Home() {
   }, []);
 
   /* ---------- Penyimpan ----------
-     Obat, akun, pesanan, dan pengaturan ditulis ke Firestore (state lokal
+     Menu, akun, pesanan, dan pengaturan ditulis ke Firestore (state lokal
      ikut berubah sendiri lewat onSnapshot). Keranjang & favorit tetap
      di localStorage karena memang per perangkat. */
   function simpanKeranjang(list) {
@@ -385,7 +310,7 @@ export default function Home() {
     }
     if (peranLogin === 'admin') {
       if (username === 'admin' && fPass === pengaturan.adminPass) {
-        masuk({ username: 'admin', nama: 'Admin Gudang', peran: 'admin' });
+        masuk({ username: 'admin', nama: 'Admin Warung', peran: 'admin' });
       } else {
         setErrAuth('Username atau password admin salah.');
       }
@@ -408,7 +333,7 @@ export default function Home() {
       return;
     }
     if (username.toLowerCase() === 'admin') {
-      setErrAuth('Username "admin" dipakai untuk admin gudang.');
+      setErrAuth('Username "admin" dipakai untuk admin warung.');
       return;
     }
     if (fPass.length < 4) {
@@ -434,33 +359,25 @@ export default function Home() {
     masuk({ username, nama, peran: 'pelanggan' });
   }
 
-  /* ---------- Keranjang (per item keranjang: id obat + pilihan kemasan + jumlah) ---------- */
-  function cariObat(id) {
-    return obat.find((o) => o.id === id);
-  }
-  function hargaKemasan(o, idx) {
-    const opts = kemasanOptions(o);
-    return opts[idx] || opts[0];
+  /* ---------- Keranjang (per baris: id menu + pilihan kemasan + jumlah pcs/pack) ---------- */
+  function cariMenu(id) {
+    return menu.find((m) => m.id === id);
   }
   function tambahKeranjang(id, kemasanIdx, qty) {
-    const o = cariObat(id);
-    if (!o || o.stok <= 0) return;
+    const m = cariMenu(id);
+    if (!m || m.stok <= 0) return;
     const idx = kemasanIdx || 0;
-    const k = hargaKemasan(o, idx);
     const jumlah = Math.max(1, qty || 1);
+    const sudah = keranjang.filter((x) => x.id === id).reduce((s, x) => s + x.qty, 0);
+    if (sudah + jumlah > m.stok) {
+      alert(`Stok ${m.nama} hanya ${m.stok} ${m.satuan}.`);
+      return;
+    }
+    if (sudah + jumlah > MAKS_PER_ITEM) {
+      alert(`Maksimal ${MAKS_PER_ITEM} ${m.satuan} per item.`);
+      return;
+    }
     const ada = keranjang.find((x) => x.id === id && x.kemasanIdx === idx);
-    const sudahUnit = keranjang
-      .filter((x) => x.id === id)
-      .reduce((s, x) => s + hargaKemasan(o, x.kemasanIdx).kali * x.qty, 0);
-    if (sudahUnit + k.kali * jumlah > o.stok) {
-      alert(`Stok ${o.nama} hanya ${o.stok} ${o.satuan}.`);
-      return;
-    }
-    const maks = maksBeli(o);
-    if (sudahUnit + k.kali * jumlah > maks) {
-      alert(`Maksimal 5 ton per item (maks ${maks} ${o.satuan}).`);
-      return;
-    }
     const baru = ada
       ? keranjang.map((x) =>
           x.id === id && x.kemasanIdx === idx ? { ...x, qty: x.qty + jumlah } : x
@@ -469,23 +386,21 @@ export default function Home() {
     simpanKeranjang(baru);
   }
   function ubahQtyKeranjang(id, kemasanIdx, qtyBaru) {
-    const o = cariObat(id);
-    if (!o) return;
+    const m = cariMenu(id);
+    if (!m) return;
     if (qtyBaru <= 0) {
       simpanKeranjang(keranjang.filter((x) => !(x.id === id && x.kemasanIdx === kemasanIdx)));
       return;
     }
-    const unitLain = keranjang
+    const qtyLain = keranjang
       .filter((x) => x.id === id && x.kemasanIdx !== kemasanIdx)
-      .reduce((s, x) => s + hargaKemasan(o, x.kemasanIdx).kali * x.qty, 0);
-    const k = hargaKemasan(o, kemasanIdx);
-    if (unitLain + k.kali * qtyBaru > o.stok) {
-      alert(`Stok ${o.nama} hanya ${o.stok} ${o.satuan}.`);
+      .reduce((s, x) => s + x.qty, 0);
+    if (qtyLain + qtyBaru > m.stok) {
+      alert(`Stok ${m.nama} hanya ${m.stok} ${m.satuan}.`);
       return;
     }
-    const maks = maksBeli(o);
-    if (unitLain + k.kali * qtyBaru > maks) {
-      alert(`Maksimal 5 ton per item (maks ${maks} ${o.satuan}).`);
+    if (qtyLain + qtyBaru > MAKS_PER_ITEM) {
+      alert(`Maksimal ${MAKS_PER_ITEM} ${m.satuan} per item.`);
       return;
     }
     simpanKeranjang(
@@ -494,6 +409,12 @@ export default function Home() {
   }
   function jumlahKeranjang() {
     return keranjang.reduce((s, k) => s + k.qty, 0);
+  }
+  function totalKeranjang() {
+    return keranjang.reduce((s, k) => {
+      const m = cariMenu(k.id);
+      return s + (m ? m.harga * k.qty : 0);
+    }, 0);
   }
 
   /* ---------- Checkout ---------- */
@@ -508,40 +429,58 @@ export default function Home() {
       setErrCo('Keranjang masih kosong.');
       return;
     }
-    // Pesanan dibuat langsung dari akun yang login — tanpa isi form
-    // Cek stok masih cukup (dihitung per unit stok)
+    const nama = coNama.trim();
+    const hp = coHp.replace(/[^0-9]/g, '');
+    const alamat = coAlamat.trim();
+    if (!nama) {
+      setErrCo('Isi Nama Penerima.');
+      return;
+    }
+    if (hp.length < 9) {
+      setErrCo('Isi Nomor HP yang benar (minimal 9 digit).');
+      return;
+    }
+    if (!alamat) {
+      setErrCo('Isi Alamat Pengiriman.');
+      return;
+    }
+    // Cek stok masih cukup
     for (const k of keranjang) {
-      const o = cariObat(k.id);
-      const kem = hargaKemasan(o, k.kemasanIdx);
-      if (!o || o.stok < kem.kali * k.qty) {
-        setErrCo(`Stok ${o ? o.nama : 'obat'} tidak mencukupi.`);
+      const m = cariMenu(k.id);
+      if (!m || m.stok < k.qty) {
+        setErrCo(`Stok ${m ? m.nama : 'menu'} tidak mencukupi.`);
         return;
       }
     }
     const tgl = hariIni();
     const urutan = pesanan.filter((p) => p.tanggal === tgl).length + 1;
-    const nomor = `GO-${tgl.replace(/-/g, '')}-${String(urutan).padStart(3, '0')}`;
+    const nomor = `TB-${tgl.replace(/-/g, '')}-${String(urutan).padStart(3, '0')}`;
     const items = keranjang.map((k) => {
-      const o = cariObat(k.id);
-      const kem = hargaKemasan(o, k.kemasanIdx);
+      const m = cariMenu(k.id);
+      const kem = kemasanOptions(m)[k.kemasanIdx] || kemasanOptions(m)[0];
       return {
-        id: o.id,
-        nama: o.nama,
+        id: m.id,
+        nama: m.nama,
         qty: k.qty,
-        satuan: kem.label,
-        units: kem.kali * k.qty,
+        satuan: m.satuan,
+        kemasan: kem.label,
+        harga: m.harga,
+        subtotal: m.harga * k.qty,
       };
     });
+    const total = items.reduce((s, it) => s + it.subtotal, 0);
     const order = {
       id: nomor,
       nomor,
       tanggal: tgl,
       jam: jamSekarang(),
       username: user.username,
-      pelanggan: user.nama,
-      hp: '',
-      alamat: '',
+      pelanggan: nama,
+      hp,
+      alamat,
+      pembayaran: bayar,
       items,
+      total,
       status: 'Diproses',
       dibuatPada: serverTimestamp(),
     };
@@ -555,7 +494,7 @@ export default function Home() {
       const batch = writeBatch(db);
       batch.set(doc(db, 'pesanan', nomor), order);
       for (const it of items) {
-        batch.update(doc(db, 'obat', it.id), { stok: increment(-(it.units || it.qty)) });
+        batch.update(doc(db, 'menu', it.id), { stok: increment(-it.qty) });
       }
       await batch.commit();
     } catch {
@@ -575,12 +514,11 @@ export default function Home() {
       alert('Tidak tersambung ke server.');
       return;
     }
-    // Konfirmasi (Menunggu -> Diproses): stok berkurang otomatis (per unit stok)
+    // Konfirmasi (Menunggu -> Diproses): stok berkurang otomatis
     if (order.status === 'Menunggu' && statusBaru === 'Diproses') {
       for (const it of order.items) {
-        const o = obat.find((x) => x.id === it.id);
-        const butuh = it.units || it.qty;
-        if (!o || o.stok < butuh) {
+        const m = menu.find((x) => x.id === it.id);
+        if (!m || m.stok < it.qty) {
           alert(`Stok ${it.nama} tidak mencukupi untuk konfirmasi pesanan ini.`);
           return;
         }
@@ -591,13 +529,13 @@ export default function Home() {
       batch.update(doc(db, 'pesanan', order.id), { status: statusBaru });
       if (order.status === 'Menunggu' && statusBaru === 'Diproses') {
         for (const it of order.items) {
-          batch.update(doc(db, 'obat', it.id), { stok: increment(-(it.units || it.qty)) });
+          batch.update(doc(db, 'menu', it.id), { stok: increment(-it.qty) });
         }
       }
       // Batalkan pesanan yang sudah dikonfirmasi: stok dikembalikan
       if (statusBaru === 'Dibatalkan' && order.status === 'Diproses') {
         for (const it of order.items) {
-          batch.update(doc(db, 'obat', it.id), { stok: increment(it.units || it.qty) });
+          batch.update(doc(db, 'menu', it.id), { stok: increment(it.qty) });
         }
       }
       await batch.commit();
@@ -617,36 +555,37 @@ export default function Home() {
     }
   }
 
-  /* ---------- Kelola obat (admin) ---------- */
-  function bukaFormObat(item) {
-    setPesanObat('');
-    setFormObat(
+  /* ---------- Kelola menu (admin) ---------- */
+  function bukaFormMenu(item) {
+    setPesanMenu('');
+    setFormMenu(
       item
         ? { ...item }
-        : { id: '', nama: '', kategori: KATEGORI[0], stok: '', satuan: 'drum', berat: 0, deskripsi: '' }
+        : { id: '', nama: '', kategori: KATEGORI[0], harga: '', stok: '', satuan: 'pcs', foto: FOTO_MENU[0], deskripsi: '', populer: false, baru: false }
     );
   }
-  async function simpanFormObat(e) {
+  async function simpanFormMenu(e) {
     e.preventDefault();
-    const f = formObat;
+    const f = formMenu;
     const nama = (f.nama || '').trim();
+    const harga = Number(f.harga);
     const stok = Number(f.stok);
-    const berat = Number(f.berat);
-    if (!nama || !f.kategori || !SATUAN.includes(f.satuan) || !(stok >= 0) || !(berat >= 0)) {
-      setPesanObat('Isi nama, kategori, satuan (box/drum), stok (>= 0), dan berat per satuan (>= 0) dengan benar.');
+    if (!nama || !f.kategori || !(harga >= 0) || !(stok >= 0) || !f.satuan) {
+      setPesanMenu('Isi nama, kategori, harga (>= 0), stok (>= 0), dan satuan dengan benar.');
       return;
     }
     const db = getDb();
     if (!db) {
-      setPesanObat('Tidak tersambung ke server.');
+      setPesanMenu('Tidak tersambung ke server.');
       return;
     }
     const data = {
       nama,
       kategori: f.kategori,
+      harga,
       stok,
-      satuan: f.satuan,
-      berat,
+      satuan: (f.satuan || 'pcs').trim(),
+      foto: (f.foto || FOTO_MENU[0]).trim(),
       deskripsi: (f.deskripsi || '').trim(),
       populer: !!f.populer,
       baru: !!f.baru,
@@ -655,29 +594,29 @@ export default function Home() {
     };
     try {
       if (f.id) {
-        await updateDoc(doc(db, 'obat', f.id), data);
-        setPesanObat('Obat berhasil diubah.');
+        await updateDoc(doc(db, 'menu', f.id), data);
+        setPesanMenu('Menu berhasil diubah.');
       } else {
-        const idBaru = 'chem-' + Date.now();
-        await setDoc(doc(db, 'obat', idBaru), { ...data, urutan: obat.length, dibuatPada: serverTimestamp() });
-        setPesanObat('Obat baru berhasil ditambahkan.');
+        const idBaru = 'menu-' + Date.now();
+        await setDoc(doc(db, 'menu', idBaru), { ...data, urutan: menu.length, dibuatPada: serverTimestamp() });
+        setPesanMenu('Menu baru berhasil ditambahkan.');
       }
     } catch {
-      setPesanObat('Gagal menyimpan obat. Periksa koneksi lalu coba lagi.');
+      setPesanMenu('Gagal menyimpan menu. Periksa koneksi lalu coba lagi.');
       return;
     }
-    setFormObat(null);
+    setFormMenu(null);
   }
-  async function hapusObat(id) {
-    const o = cariObat(id);
-    if (!o) return;
-    if (!window.confirm(`Hapus obat "${o.nama}" dari katalog?`)) return;
+  async function hapusMenu(id) {
+    const m = cariMenu(id);
+    if (!m) return;
+    if (!window.confirm(`Hapus menu "${m.nama}" dari katalog?`)) return;
     const db = getDb();
     if (!db) return;
     try {
-      await deleteDoc(doc(db, 'obat', id));
+      await deleteDoc(doc(db, 'menu', id));
     } catch {
-      alert('Gagal menghapus obat. Periksa koneksi lalu coba lagi.');
+      alert('Gagal menghapus menu. Periksa koneksi lalu coba lagi.');
     }
   }
   async function tambahStok(id) {
@@ -689,7 +628,7 @@ export default function Home() {
     const db = getDb();
     if (!db) return;
     try {
-      await updateDoc(doc(db, 'obat', id), { stok: increment(jml) });
+      await updateDoc(doc(db, 'menu', id), { stok: increment(jml) });
       setStokMasuk({ ...stokMasuk, [id]: '' });
     } catch {
       alert('Gagal menambah stok. Periksa koneksi lalu coba lagi.');
@@ -700,6 +639,7 @@ export default function Home() {
   function bukaPengaturan() {
     setSetNamaToko(pengaturan.namaToko);
     setSetWa(pengaturan.waAdmin);
+    setSetAlamat(pengaturan.alamatToko || '');
     setPassLama('');
     setPassBaru('');
     setPassKonfirm('');
@@ -709,17 +649,18 @@ export default function Home() {
     e.preventDefault();
     const namaToko = setNamaToko.trim();
     const wa = setWa.replace(/[^0-9]/g, '');
+    const alamatToko = setAlamat.trim();
     if (!namaToko) {
-      setPesanPengaturan('Nama toko tidak boleh kosong.');
+      setPesanPengaturan('Nama warung tidak boleh kosong.');
       return;
     }
     if (!wa) {
       setPesanPengaturan('Nomor WhatsApp admin tidak boleh kosong.');
       return;
     }
-    setPengaturan({ ...pengaturan, namaToko, waAdmin: wa });
-    tulisPengaturan({ namaToko, waAdmin: wa });
-    setPesanPengaturan('Pengaturan toko berhasil disimpan.');
+    setPengaturan({ ...pengaturan, namaToko, waAdmin: wa, alamatToko });
+    tulisPengaturan({ namaToko, waAdmin: wa, alamatToko });
+    setPesanPengaturan('Pengaturan warung berhasil disimpan.');
   }
   function gantiPasswordAdmin(e) {
     e.preventDefault();
@@ -758,29 +699,46 @@ export default function Home() {
     }
     const header = ['Nama Item', 'Akun Pemesanan', 'Jumlah'];
     const baris = list.flatMap((p) =>
-      p.items.map((it) => [it.nama, p.username, `${it.qty} ${it.satuan}`].map(csvEscape).join(';'))
+      p.items.map((it) =>
+        [
+          it.nama,
+          p.username,
+          `${it.qty} ${it.satuan} (${it.kemasan || '-'}) — ${rupiah(it.subtotal ?? (it.harga || 0) * it.qty)}`,
+        ]
+          .map(csvEscape)
+          .join(';')
+      )
     );
     const isi = [header.map(csvEscape).join(';'), ...baris].join('\r\n');
     const namaFile = rekapSemua
-      ? 'rekap-gudang-obat-semua.csv'
-      : `rekap-gudang-obat-${tglRekap}.csv`;
+      ? 'rekap-tahu-bakso-paang-semua.csv'
+      : `rekap-tahu-bakso-paang-${tglRekap}.csv`;
     unduhCSV(namaFile, isi);
   }
 
   /* ---------- Turunan data ---------- */
-  const obatTampil = obat.filter((o) => {
+  const menuTampil = menu.filter((m) => {
     let cocokKat = true;
-    if (katAktif === 'Populer') cocokKat = !!o.populer;
-    else if (katAktif === 'Baru') cocokKat = !!o.baru;
-    else if (katAktif !== 'Semua') cocokKat = o.kategori === katAktif;
-    const cocokCari = o.nama.toLowerCase().includes(cari.trim().toLowerCase());
+    if (katAktif === 'Populer') cocokKat = !!m.populer;
+    else if (katAktif === 'Baru') cocokKat = !!m.baru;
+    else if (katAktif !== 'Semua') cocokKat = m.kategori === katAktif;
+    const cocokCari = m.nama.toLowerCase().includes(cari.trim().toLowerCase());
     return cocokKat && cocokCari;
   });
   const pesananSaya = pesanan.filter((p) => user && p.username === user.username);
   const pesananHariIni = pesanan.filter((p) => p.tanggal === hariIni());
+  const pemasukanHariIni = pesananHariIni
+    .filter((p) => p.status !== 'Dibatalkan')
+    .reduce((s, p) => s + (p.total || 0), 0);
 
   useEffect(() => {
     if (user && user.peran === 'admin' && tab === 'pengaturan') bukaPengaturan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  // Isi nama penerima dari akun saat masuk keranjang
+  useEffect(() => {
+    if (tab === 'keranjang' && user && !coNama) setCoNama(user.nama || '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
@@ -788,7 +746,7 @@ export default function Home() {
     return (
       <div className="wrap">
         <p className="muted center" style={{ marginTop: 60 }}>
-          Memuat Gudang Obat...
+          Memuat Tahu Bakso Paang...
         </p>
       </div>
     );
@@ -797,11 +755,11 @@ export default function Home() {
   /* ================= LAYAR LOGIN ================= */
   if (!user) {
     return (
-      <div className="login-box">
+      <div className="login-box anim-fade-in">
         <div className="login-logo">
-          <img src="/logo-duniatex.jpg" alt="DUNIATEX" className="logo-mark-img" />
-          <h1>Gudang Obat</h1>
-          <p>Belanja obat per item, mudah dan cepat.</p>
+          <img src="/logo-campur-sari.png" alt="Campur Sari" className="logo-mark-img" />
+          <h1>Tahu Bakso Paang</h1>
+          <p>Tahu bakso isi 4, Rp2.000/pcs. Bisa satuan, bisa kemasan vakum.</p>
         </div>
         <div className="card">
           <div className="tabs">
@@ -823,7 +781,7 @@ export default function Home() {
                 setErrAuth('');
               }}
             >
-              Admin Gudang
+              Admin Warung
             </button>
           </div>
 
@@ -924,6 +882,7 @@ export default function Home() {
           )}
         </div>
         <p className="footer-note">Data tersimpan di server Firebase — pesanan dari HP mana pun langsung terlihat admin.</p>
+        <p className="footer-note">{pengaturan.alamatToko}</p>
       </div>
     );
   }
@@ -938,41 +897,63 @@ export default function Home() {
     setTab('detail');
   }
 
-  function kartuObat(o) {
-    const fav = favorit.includes(o.id);
+  function fotoMenu(m) {
+    return m.foto || '/logo-campur-sari.png';
+  }
+
+  function kartuMenu(m, i) {
+    const fav = favorit.includes(m.id);
     return (
-      <div key={o.id} className="obat-card" onClick={() => bukaDetail(o.id)}>
-        <div className="obat-img">
-          <LogoDuniatex />
+      <div
+        key={m.id}
+        className="menu-card anim-fade-up"
+        style={{ animationDelay: `${(i % 10) * 45}ms` }}
+        onClick={() => bukaDetail(m.id)}
+      >
+        <div className="menu-img">
+          <img
+            src={fotoMenu(m)}
+            alt={m.nama}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.src = '/logo-campur-sari.png';
+            }}
+          />
+          {m.baru && <span className="menu-flag flag-baru">Baru</span>}
+          {m.populer && <span className="menu-flag flag-populer">Populer</span>}
           <button
             type="button"
             className="fav-badge"
             aria-label="Favorit"
             onClick={(e) => {
               e.stopPropagation();
-              toggleFavorit(o.id);
+              toggleFavorit(m.id);
             }}
           >
             {fav ? '♥' : '♡'}
           </button>
         </div>
-        <span className="obat-cat">{o.kategori}</span>
-        <h4>{o.nama}</h4>
-        <p className="obat-desc">{o.deskripsi}</p>
-        <div className="obat-foot">
+        <span className="menu-cat">{m.kategori}</span>
+        <h4>{m.nama}</h4>
+        <p className="menu-desc">{m.deskripsi}</p>
+        <div className="menu-foot">
           <div>
-            <div className={`obat-stok ${o.stok <= 0 ? 'out' : o.stok <= STOK_TIPIS ? 'low' : 'ok'}`}>
-              {o.stok <= 0 ? 'Stok habis' : `Stok: ${o.stok} ${o.satuan}`}
+            <div className="menu-price">
+              {rupiah(m.harga)}
+              <small> /{m.satuan}</small>
+            </div>
+            <div className={`menu-stok ${m.stok <= 0 ? 'out' : m.stok <= STOK_TIPIS ? 'low' : 'ok'}`}>
+              {m.stok <= 0 ? 'Stok habis' : `Stok: ${m.stok} ${m.satuan}`}
             </div>
           </div>
           <button
             type="button"
             className="btn-add-round"
             aria-label="Tambah ke keranjang"
-            disabled={o.stok <= 0}
+            disabled={m.stok <= 0}
             onClick={(e) => {
               e.stopPropagation();
-              tambahKeranjang(o.id, 0, 1);
+              tambahKeranjang(m.id, 0, 1);
             }}
           >
             +
@@ -984,7 +965,7 @@ export default function Home() {
 
   function kartuPesanan(p, isAdmin) {
     return (
-      <div key={p.id} className="card">
+      <div key={p.id} className="card anim-fade-up">
         <div className="order-head">
           <div>
             <b>{p.nomor}</b>
@@ -999,17 +980,23 @@ export default function Home() {
             <div className="order-item-info">
               <b>{it.nama}</b>
               <p>
-                {it.satuan} x {it.qty}
+                {it.qty} {it.satuan} ({it.kemasan || '-'}) • {rupiah(it.harga || 0)}/{it.satuan}
               </p>
+            </div>
+            <div className="cart-item-right">
+              <b>{rupiah(it.subtotal ?? (it.harga || 0) * it.qty)}</b>
             </div>
           </div>
         ))}
-        {(p.alamat || p.hp) && (
-          <p className="muted" style={{ margin: '4px 0 0' }}>
-            {p.alamat}
-            {p.hp ? ` • HP: ${p.hp}` : ''}
-          </p>
-        )}
+        <div className="cart-total">
+          <span>Total</span>
+          <span>{rupiah(p.total ?? p.items.reduce((s, it) => s + ((it.subtotal ?? (it.harga || 0) * it.qty) || 0), 0))}</span>
+        </div>
+        <p className="muted" style={{ margin: '6px 0 0' }}>
+          {p.pembayaran ? `Bayar: ${p.pembayaran} • ` : ''}
+          {p.alamat}
+          {p.hp ? ` • HP: ${p.hp}` : ''}
+        </p>
         <div className="order-actions">
           {isAdmin && p.status === 'Diproses' && (
             <>
@@ -1049,38 +1036,43 @@ export default function Home() {
   }
 
   /* ================= TAMPILAN UTAMA ================= */
-  const detailObat = detailId ? cariObat(detailId) : null;
+  const detailMenu = detailId ? cariMenu(detailId) : null;
+  const detailKemasanOpts = detailMenu ? kemasanOptions(detailMenu) : [];
+  const detailTotal = detailMenu ? detailMenu.harga * (Number(detailQty) || 0) : 0;
 
   return (
     <>
       <header className="header">
         <div className="header-inner">
-          <img src="/logo-duniatex.jpg" alt="DUNIATEX" className="logo-mark-img" />
+          <img src="/logo-campur-sari.png" alt="Campur Sari" className="logo-mark-img" />
           <div className="header-title">
             <h1>{pengaturan.namaToko}</h1>
-            <p>{user.peran === 'admin' ? 'Admin Gudang Obat' : `Halo, ${user.nama}`}</p>
+            <p>{user.peran === 'admin' ? 'Admin Warung' : `Halo, ${user.nama}`}</p>
           </div>
+          <button type="button" className="btn-icon" aria-label="Informasi" onClick={() => setShowInfo(true)}>
+            ⋮
+          </button>
           <button type="button" className="btn-logout" onClick={keluar}>
             Keluar
           </button>
         </div>
       </header>
 
-      <div className="wrap">
+      <div className="wrap anim-fade-in" key={tab + (user ? user.peran : '')}>
         {user.peran === 'pelanggan' && (
           <>
             {/* ---------- BERANDA ---------- */}
             {tab === 'katalog' && (
               <>
                 <div className="hero">
-                  <h2>Sehat Itu Mudah. Belanja Obat Jadi Cepat.</h2>
-                  <p>Obat asli, stok lengkap dan terjamin, diantar sampai rumah. Pesan sekarang, diproses hari ini juga.</p>
+                  <h2>Tahu Bakso Paang — Rp2.000/pcs.</h2>
+                  <p>Tahu bakso isi 4, bisa satuan, bisa kemasan vakum. Pesan sekarang, diantar sampai rumah.</p>
                   <button
                     type="button"
                     className="hero-cta"
                     onClick={() => document.getElementById('pilihan')?.scrollIntoView({ behavior: 'smooth' })}
                   >
-                    Belanja Sekarang
+                    Pesan Sekarang
                   </button>
                   <div className="hero-dots">
                     <i className="on" />
@@ -1089,11 +1081,22 @@ export default function Home() {
                   </div>
                 </div>
 
+                <div className="promo-banner">
+                  <img
+                    src="/poster-tahu-bakso-paang.jpg"
+                    alt="Promo Tahu Bakso Paang — Kemasan Vakum"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.parentElement.style.display = 'none';
+                    }}
+                  />
+                </div>
+
                 <input
                   className="searchbar"
                   value={cari}
                   onChange={(e) => setCari(e.target.value)}
-                  placeholder="Cari obat, misal Paracetamol..."
+                  placeholder="Cari menu, misal Taso Mercon..."
                 />
                 {blokChips()}
 
@@ -1109,10 +1112,10 @@ export default function Home() {
                     Lihat Semua
                   </button>
                 </div>
-                {obatTampil.length === 0 ? (
-                  <p className="muted">Tidak ada obat yang cocok dengan pencarianmu.</p>
+                {menuTampil.length === 0 ? (
+                  <p className="muted">Tidak ada menu yang cocok dengan pencarianmu.</p>
                 ) : (
-                  <div className="obat-grid">{obatTampil.map((o) => kartuObat(o))}</div>
+                  <div className="menu-grid">{menuTampil.map((m, i) => kartuMenu(m, i))}</div>
                 )}
               </>
             )}
@@ -1124,57 +1127,86 @@ export default function Home() {
                   className="searchbar"
                   value={cari}
                   onChange={(e) => setCari(e.target.value)}
-                  placeholder="Cari obat, misal Paracetamol..."
+                  placeholder="Cari menu, misal Taso Mercon..."
                   autoFocus
                 />
                 {blokChips()}
                 <div className="section-head">
                   <h3>Hasil Pencarian</h3>
                 </div>
-                {obatTampil.length === 0 ? (
-                  <p className="muted">Tidak ada obat yang cocok dengan pencarianmu.</p>
+                {menuTampil.length === 0 ? (
+                  <p className="muted">Tidak ada menu yang cocok dengan pencarianmu.</p>
                 ) : (
-                  <div className="obat-grid">{obatTampil.map((o) => kartuObat(o))}</div>
+                  <div className="menu-grid">{menuTampil.map((m, i) => kartuMenu(m, i))}</div>
                 )}
               </>
             )}
 
-            {/* ---------- DETAIL OBAT ---------- */}
-            {tab === 'detail' && detailObat && (
+            {/* ---------- DETAIL MENU ---------- */}
+            {tab === 'detail' && detailMenu && (
               <>
                 <button type="button" className="back-btn" onClick={() => setTab('katalog')}>
                   ‹ Kembali
                 </button>
                 <div className="detail-img">
-                  <LogoDuniatex />
+                  <img
+                    src={fotoMenu(detailMenu)}
+                    alt={detailMenu.nama}
+                    onError={(e) => {
+                      e.currentTarget.src = '/logo-campur-sari.png';
+                    }}
+                  />
                 </div>
-                <span className="detail-cat">{detailObat.kategori}</span>
-                <h2 className="detail-name">{detailObat.nama}</h2>
+                <span className="detail-cat">{detailMenu.kategori}</span>
+                <h2 className="detail-name">{detailMenu.nama}</h2>
                 <p className="detail-sub">
-                  {detailObat.stok > 0 ? `Stok tersedia: ${detailObat.stok} ${detailObat.satuan}` : 'Stok sedang habis'}
+                  {detailMenu.stok > 0 ? `Stok tersedia: ${detailMenu.stok} ${detailMenu.satuan}` : 'Stok sedang habis'}
                 </p>
-                {Number(detailObat.berat) > 0 && (
-                  <p className="muted">
-                    1 {detailObat.satuan} = {detailObat.berat} KG
-                  </p>
-                )}
                 <div className="detail-price-row">
-                  <div className="stars">
-                    {bintang(detailObat.rating)} <small>({detailObat.ulasan})</small>
+                  <div className="detail-price">
+                    {rupiah(detailMenu.harga)}
+                    <small> /{detailMenu.satuan}</small>
                   </div>
+                  {detailMenu.rating > 0 && (
+                    <div className="stars">
+                      {bintang(detailMenu.rating)} <small>({detailMenu.ulasan})</small>
+                    </div>
+                  )}
                 </div>
-                <p className="muted">{detailObat.deskripsi}</p>
+                <p className="muted">{detailMenu.deskripsi}</p>
 
-                <div className="detail-label">Jumlah</div>
+                <div className="detail-label">Kemasan</div>
+                <div className="kemasan-row">
+                  {detailKemasanOpts.map((k, idx) => (
+                    <button
+                      key={k.label}
+                      type="button"
+                      className={`kemasan-chip${detailKemasan === idx ? ' active' : ''}`}
+                      onClick={() => setDetailKemasan(idx)}
+                    >
+                      {k.label}
+                      <small>{rupiah(detailMenu.harga)}/{detailMenu.satuan}</small>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="detail-label">Jumlah ({detailMenu.satuan})</div>
                 <div className="qty-row">
+                  <button
+                    type="button"
+                    className="qty-btn"
+                    aria-label="Kurangi"
+                    onClick={() => setDetailQty(Math.max(1, (Number(detailQty) || 1) - 1))}
+                  >
+                    −
+                  </button>
                   <input
                     type="number"
                     className="qty-input"
                     min="1"
-                    max={Number.isFinite(maksBeli(detailObat)) ? maksBeli(detailObat) : undefined}
+                    max={Math.min(MAKS_PER_ITEM, detailMenu.stok || MAKS_PER_ITEM)}
                     inputMode="numeric"
                     value={detailQty}
-                    placeholder={`Ketik jumlah ${detailObat.satuan}`}
                     onChange={(e) => {
                       const raw = e.target.value;
                       if (raw === '') {
@@ -1183,39 +1215,51 @@ export default function Home() {
                       }
                       const v = Math.floor(Number(raw));
                       if (Number.isNaN(v)) return;
-                      const batasKg = maksBeli(detailObat);
-                      const batas = Number.isFinite(batasKg)
-                        ? Math.min(batasKg, detailObat.stok || batasKg)
-                        : detailObat.stok || Infinity;
-                      const maks = Math.max(1, batas);
+                      const maks = Math.max(1, Math.min(MAKS_PER_ITEM, detailMenu.stok || MAKS_PER_ITEM));
                       setDetailQty(Math.max(1, Math.min(maks, v)));
                     }}
                     onBlur={() => {
                       if (detailQty === '' || detailQty < 1) setDetailQty(1);
                     }}
                   />
-                  <span className="muted">
-                    {Number(detailObat.berat) > 0
-                      ? `${detailObat.satuan} (maks 5 ton = ${maksBeli(detailObat)} ${detailObat.satuan})`
-                      : `${detailObat.satuan} — berat per ${detailObat.satuan} belum diisi admin`}
-                  </span>
+                  <button
+                    type="button"
+                    className="qty-btn"
+                    aria-label="Tambah"
+                    onClick={() =>
+                      setDetailQty(
+                        Math.min(
+                          Math.max(1, Math.min(MAKS_PER_ITEM, detailMenu.stok || MAKS_PER_ITEM)),
+                          (Number(detailQty) || 1) + 1
+                        )
+                      )
+                    }
+                  >
+                    +
+                  </button>
+                  <span className="muted">maks {Math.min(MAKS_PER_ITEM, detailMenu.stok || MAKS_PER_ITEM)} {detailMenu.satuan}</span>
+                </div>
+
+                <div className="detail-total">
+                  <span>Total</span>
+                  <b>{rupiah(detailTotal)}</b>
                 </div>
 
                 <div className="detail-actions">
                   <button
                     type="button"
-                    className={`btn-fav${favorit.includes(detailObat.id) ? ' on' : ''}`}
+                    className={`btn-fav${favorit.includes(detailMenu.id) ? ' on' : ''}`}
                     aria-label="Favorit"
-                    onClick={() => toggleFavorit(detailObat.id)}
+                    onClick={() => toggleFavorit(detailMenu.id)}
                   >
-                    {favorit.includes(detailObat.id) ? '♥' : '♡'}
+                    {favorit.includes(detailMenu.id) ? '♥' : '♡'}
                   </button>
                   <button
                     type="button"
                     className="btn btn-primary"
-                    disabled={detailObat.stok <= 0}
+                    disabled={detailMenu.stok <= 0}
                     onClick={() => {
-                      tambahKeranjang(detailObat.id, detailKemasan, detailQty);
+                      tambahKeranjang(detailMenu.id, detailKemasan, Number(detailQty) || 1);
                       setTab('keranjang');
                     }}
                   >
@@ -1237,34 +1281,44 @@ export default function Home() {
                     <a
                       className="wa-btn"
                       href={`https://wa.me/${pengaturan.waAdmin}?text=${encodeURIComponent(
-                        `Halo ${pengaturan.namaToko}, saya ${orderSukses.pelanggan}. Pesanan ${orderSukses.nomor}. Mohon diproses, terima kasih.`
+                        `Halo ${pengaturan.namaToko}, saya ${orderSukses.pelanggan}. Pesanan ${orderSukses.nomor} (${rupiah(orderSukses.total)}). Mohon diproses, terima kasih.`
                       )}`}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Konfirmasi via WhatsApp Admin
+                      Konfirmasi via WhatsApp Penjual
                     </a>
                   </div>
                 )}
                 {keranjang.length === 0 ? (
                   <div className="card">
-                    <p className="muted">Keranjang masih kosong. Yuk, pilih obat di Beranda.</p>
+                    <p className="muted">Keranjang masih kosong. Yuk, pilih menu di Beranda.</p>
                     <button type="button" className="btn btn-primary" onClick={() => setTab('katalog')}>
-                      Belanja Obat
+                      Lihat Menu
                     </button>
                   </div>
                 ) : (
                   <>
                     <div className="card">
                       {keranjang.map((k) => {
-                        const o = cariObat(k.id);
-                        if (!o) return null;
-                        const kem = hargaKemasan(o, k.kemasanIdx);
+                        const m = cariMenu(k.id);
+                        if (!m) return null;
+                        const kem = kemasanOptions(m)[k.kemasanIdx] || kemasanOptions(m)[0];
                         return (
                           <div key={`${k.id}-${k.kemasanIdx}`} className="cart-item">
+                            <img
+                              className="cart-thumb"
+                              src={fotoMenu(m)}
+                              alt={m.nama}
+                              onError={(e) => {
+                                e.currentTarget.src = '/logo-campur-sari.png';
+                              }}
+                            />
                             <div className="cart-item-info">
-                              <b>{o.nama}</b>
-                              <p>{kem.label}</p>
+                              <b>{m.nama}</b>
+                              <p>
+                                {kem.label} • {rupiah(m.harga)}/{m.satuan}
+                              </p>
                               <div className="qty-row" style={{ marginTop: 8 }}>
                                 <button
                                   type="button"
@@ -1287,14 +1341,58 @@ export default function Home() {
                                 </button>
                               </div>
                             </div>
+                            <div className="cart-item-right">
+                              <b>{rupiah(m.harga * k.qty)}</b>
+                            </div>
                           </div>
                         );
                       })}
+                      <div className="cart-total">
+                        <span>Total</span>
+                        <span>{rupiah(totalKeranjang())}</span>
+                      </div>
                     </div>
 
                     <form className="card" onSubmit={handleCheckout}>
                       <h3>Checkout</h3>
                       {errCo && <div className="error">{errCo}</div>}
+                      <div className="field">
+                        <label>Nama Penerima</label>
+                        <input value={coNama} onChange={(e) => setCoNama(e.target.value)} placeholder="Nama kamu" autoComplete="name" />
+                      </div>
+                      <div className="field">
+                        <label>Nomor HP</label>
+                        <input
+                          value={coHp}
+                          onChange={(e) => setCoHp(e.target.value)}
+                          placeholder="08xxxxxxxxxx"
+                          inputMode="tel"
+                          autoComplete="tel"
+                        />
+                      </div>
+                      <div className="field">
+                        <label>Alamat Pengiriman</label>
+                        <textarea value={coAlamat} onChange={(e) => setCoAlamat(e.target.value)} placeholder="Alamat lengkap pengiriman" rows={2} />
+                      </div>
+                      <div className="field">
+                        <label>Pembayaran</label>
+                        <div className="bayar-row">
+                          {['Tunai', 'Transfer', 'QRIS'].map((b) => (
+                            <button
+                              key={b}
+                              type="button"
+                              className={`bayar-chip${bayar === b ? ' active' : ''}`}
+                              onClick={() => setBayar(b)}
+                            >
+                              {b}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="cart-total">
+                        <span>Total Bayar</span>
+                        <span>{rupiah(totalKeranjang())}</span>
+                      </div>
                       <button className="btn btn-primary" type="submit">
                         Buat Pesanan
                       </button>
@@ -1309,17 +1407,17 @@ export default function Home() {
             {tab === 'favorit' && (
               <>
                 <div className="section-head">
-                  <h3>Obat Favorit</h3>
+                  <h3>Menu Favorit</h3>
                 </div>
                 {favorit.length === 0 ? (
                   <div className="card">
-                    <p className="muted">Belum ada obat favorit. Ketuk ikon hati di kartu atau halaman detail obat.</p>
+                    <p className="muted">Belum ada menu favorit. Ketuk ikon hati di kartu atau halaman detail menu.</p>
                   </div>
                 ) : (
-                  <div className="obat-grid">
-                    {favorit.map((id) => {
-                      const o = cariObat(id);
-                      return o ? kartuObat(o) : null;
+                  <div className="menu-grid">
+                    {favorit.map((id, i) => {
+                      const m = cariMenu(id);
+                      return m ? kartuMenu(m, i) : null;
                     })}
                   </div>
                 )}
@@ -1335,10 +1433,13 @@ export default function Home() {
                     Username: {user.username} • Pelanggan {pengaturan.namaToko}
                   </p>
                   <p className="muted" style={{ margin: 0 }}>
-                    Butuh bantuan? Hubungi admin:{' '}
+                    Butuh bantuan? Hubungi penjual:{' '}
                     <a href={`https://wa.me/${pengaturan.waAdmin}`} target="_blank" rel="noreferrer">
-                      WhatsApp Admin
+                      WhatsApp Penjual
                     </a>
+                  </p>
+                  <p className="muted" style={{ margin: '4px 0 0' }}>
+                    Alamat warung: {pengaturan.alamatToko}
                   </p>
                 </div>
                 <div className="section-head">
@@ -1346,9 +1447,9 @@ export default function Home() {
                 </div>
                 {pesananSaya.length === 0 ? (
                   <div className="card">
-                    <p className="muted">Belum ada pesanan. Yuk belanja obat dulu.</p>
+                    <p className="muted">Belum ada pesanan. Yuk pesan tahu bakso dulu.</p>
                     <button type="button" className="btn btn-primary" onClick={() => setTab('katalog')}>
-                      Belanja Obat
+                      Lihat Menu
                     </button>
                   </div>
                 ) : (
@@ -1361,44 +1462,62 @@ export default function Home() {
 
         {user.peran === 'admin' && (
           <>
-            {/* ---------- DASBOR ADMIN ---------- */}
+            {/* ---------- DASHBOARD ---------- */}
             {tab === 'dashboard' && (
               <>
-                <div className="hero">
-                  <h2>Dasbor {pengaturan.namaToko}</h2>
-                  <p>Kelola pesanan masuk, stok obat, dan rekap penjualan harian.</p>
-                </div>
-                <div className="stats">
-                  <div className="stat">
-                    <b>{pesananHariIni.length}</b>
-                    <span>Pesanan hari ini</span>
-                  </div>
-                </div>
                 <div className="section-head">
-                  <h3>Pesanan Terbaru</h3>
-                  <button type="button" onClick={() => setTab('pesanan')}>
-                    Lihat Semua
-                  </button>
+                  <h3>Dasbor Admin</h3>
                 </div>
-                {pesanan.length === 0 ? (
-                  <div className="card">
-                    <p className="muted">Belum ada pesanan masuk.</p>
+                <div className="grid-2">
+                  <div className="card stat">
+                    <div className="stat-label">Pesanan hari ini</div>
+                    <div className="stat-value">{pesananHariIni.length}</div>
                   </div>
-                ) : (
-                  pesanan.slice(0, 5).map((p) => kartuPesanan(p, true))
-                )}
+                  <div className="card stat">
+                    <div className="stat-label">Pemasukan hari ini</div>
+                    <div className="stat-value">{rupiah(pemasukanHariIni)}</div>
+                  </div>
+                </div>
+                <div className="card">
+                  <h3>Pesanan Terbaru</h3>
+                  <div className="table-wrap">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Nomor</th>
+                          <th>Pelanggan</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pesanan.slice(0, 10).map((p) => (
+                          <tr key={p.id}>
+                            <td>{p.nomor}</td>
+                            <td>
+                              {p.pelanggan} ({p.username})
+                            </td>
+                            <td>
+                              <span className={`badge ${BADGE_STATUS[p.status]}`}>{p.status}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {pesanan.length === 0 && <p className="muted">Belum ada pesanan.</p>}
+                  <p className="muted" style={{ margin: '12px 0 0' }}>
+                    Stok berkurang otomatis saat pesanan dibuat. Kalau pesanan dibatalkan, stok dikembalikan.
+                  </p>
+                </div>
               </>
             )}
 
-            {/* ---------- PESANAN (ADMIN) ---------- */}
+            {/* ---------- PESANAN ---------- */}
             {tab === 'pesanan' && (
               <>
                 <div className="section-head">
-                  <h3>Semua Pesanan</h3>
+                  <h3>Pesanan</h3>
                 </div>
-                <p className="muted">
-                  Stok berkurang otomatis saat pesanan dibuat. Kalau pesanan dibatalkan, stok dikembalikan.
-                </p>
                 {pesanan.length === 0 ? (
                   <div className="card">
                     <p className="muted">Belum ada pesanan masuk.</p>
@@ -1409,34 +1528,27 @@ export default function Home() {
               </>
             )}
 
-            {/* ---------- KELOLA OBAT (ADMIN) ---------- */}
-            {tab === 'obat' && (
+            {/* ---------- KELOLA MENU ---------- */}
+            {tab === 'menu' && (
               <>
                 <div className="section-head">
-                  <h3>Kelola Obat</h3>
-                  <button type="button" className="btn btn-primary btn-small" onClick={() => bukaFormObat(null)}>
-                    + Tambah Obat
+                  <h3>Kelola Menu</h3>
+                  <button type="button" className="btn btn-primary btn-small" onClick={() => bukaFormMenu(null)}>
+                    + Tambah Menu
                   </button>
                 </div>
-                {pesanObat && <div className="success">{pesanObat}</div>}
-                {formObat && (
-                  <form className="card" onSubmit={simpanFormObat}>
-                    <h3>{formObat.id ? 'Edit Obat' : 'Tambah Obat Baru'}</h3>
-                    <div className="field">
-                      <label>Nama Obat</label>
-                      <input
-                        value={formObat.nama}
-                        onChange={(e) => setFormObat({ ...formObat, nama: e.target.value })}
-                        placeholder="Contoh: Paracetamol 500 mg"
-                      />
-                    </div>
-                    <div className="field-row">
+                {pesanMenu && <div className="success">{pesanMenu}</div>}
+                {formMenu && (
+                  <div className="card">
+                    <form onSubmit={simpanFormMenu}>
+                      <h3>{formMenu.id ? 'Edit Menu' : 'Tambah Menu'}</h3>
+                      <div className="field">
+                        <label>Nama Menu</label>
+                        <input value={formMenu.nama} onChange={(e) => setFormMenu({ ...formMenu, nama: e.target.value })} placeholder="Contoh: Taso Mercon" />
+                      </div>
                       <div className="field">
                         <label>Kategori</label>
-                        <select
-                          value={formObat.kategori}
-                          onChange={(e) => setFormObat({ ...formObat, kategori: e.target.value })}
-                        >
+                        <select value={formMenu.kategori} onChange={(e) => setFormMenu({ ...formMenu, kategori: e.target.value })}>
                           {KATEGORI.map((k) => (
                             <option key={k} value={k}>
                               {k}
@@ -1445,154 +1557,157 @@ export default function Home() {
                         </select>
                       </div>
                       <div className="field">
+                        <label>Harga (Rp)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          inputMode="numeric"
+                          value={formMenu.harga}
+                          onChange={(e) => setFormMenu({ ...formMenu, harga: e.target.value })}
+                          placeholder="2000"
+                        />
+                      </div>
+                      <div className="field">
+                        <label>Stok</label>
+                        <input
+                          type="number"
+                          min="0"
+                          inputMode="numeric"
+                          value={formMenu.stok}
+                          onChange={(e) => setFormMenu({ ...formMenu, stok: e.target.value })}
+                          placeholder="100"
+                        />
+                      </div>
+                      <div className="field">
                         <label>Satuan</label>
-                        <select
-                          value={formObat.satuan}
-                          onChange={(e) => setFormObat({ ...formObat, satuan: e.target.value })}
-                        >
-                          {SATUAN.map((s) => (
-                            <option key={s} value={s}>
-                              {s}
+                        <input value={formMenu.satuan} onChange={(e) => setFormMenu({ ...formMenu, satuan: e.target.value })} placeholder="pcs / pack" />
+                      </div>
+                      <div className="field">
+                        <label>Foto</label>
+                        <select value={FOTO_MENU.includes(formMenu.foto) ? formMenu.foto : '__lain'} onChange={(e) => setFormMenu({ ...formMenu, foto: e.target.value === '__lain' ? '' : e.target.value })}>
+                          {FOTO_MENU.map((f) => (
+                            <option key={f} value={f}>
+                              {f}
                             </option>
                           ))}
+                          <option value="__lain">Lainnya (ketik alamat foto)...</option>
                         </select>
-                      </div>
-                    </div>
-                    <div className="field-row">
-                      <div className="field">
-                        <label>Stok ({formObat.satuan || 'drum'})</label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={formObat.stok}
-                          onChange={(e) => setFormObat({ ...formObat, stok: e.target.value })}
-                        />
+                        {!FOTO_MENU.includes(formMenu.foto) && (
+                          <input
+                            style={{ marginTop: 8 }}
+                            value={formMenu.foto}
+                            onChange={(e) => setFormMenu({ ...formMenu, foto: e.target.value })}
+                            placeholder="/menu/taso-keju.jpg"
+                          />
+                        )}
                       </div>
                       <div className="field">
-                        <label>Berat per satuan (KG)</label>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={formObat.berat ?? 0}
-                          onChange={(e) => setFormObat({ ...formObat, berat: e.target.value })}
-                          placeholder="0 = belum diisi"
-                        />
+                        <label>Deskripsi</label>
+                        <textarea value={formMenu.deskripsi} onChange={(e) => setFormMenu({ ...formMenu, deskripsi: e.target.value })} rows={2} placeholder="Deskripsi singkat menu" />
                       </div>
-                    </div>
-                    <div className="field">
-                      <label>Deskripsi Singkat</label>
-                      <textarea
-                        value={formObat.deskripsi || ''}
-                        onChange={(e) => setFormObat({ ...formObat, deskripsi: e.target.value })}
-                        rows={2}
-                      />
-                    </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button className="btn btn-primary" type="submit" style={{ flex: 1 }}>
-                        Simpan
+                      <div className="field row">
+                        <label>
+                          <input type="checkbox" checked={!!formMenu.populer} onChange={(e) => setFormMenu({ ...formMenu, populer: e.target.checked })} /> Populer
+                        </label>
+                        <label>
+                          <input type="checkbox" checked={!!formMenu.baru} onChange={(e) => setFormMenu({ ...formMenu, baru: e.target.checked })} /> Baru
+                        </label>
+                      </div>
+                      <button className="btn btn-primary" type="submit">
+                        Simpan Menu
                       </button>
-                      <button type="button" className="btn btn-outline" onClick={() => setFormObat(null)}>
+                      <button type="button" className="btn btn-outline" onClick={() => setFormMenu(null)}>
                         Batal
                       </button>
-                    </div>
-                  </form>
+                    </form>
+                  </div>
                 )}
                 <div className="card">
-                  <div className="table-scroll">
-                    <table>
+                  <div className="table-wrap">
+                    <table className="table">
                       <thead>
                         <tr>
-                          <th>Obat</th>
-                          <th className="num">Stok</th>
-                          <th>Stok Masuk</th>
+                          <th>Menu</th>
+                          <th>Harga</th>
+                          <th>Stok</th>
                           <th>Aksi</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {obat.map((o) => (
-                          <tr key={o.id}>
+                        {menu.map((m) => (
+                          <tr key={m.id}>
                             <td>
-                              <b>{o.nama}</b>
+                              <img src={fotoMenu(m)} alt="" className="admin-thumb" />
+                              <b>{m.nama}</b>
                               <br />
-                              <span className="muted">{o.kategori}</span>
-                            </td>
-                            <td className="num">
-                              <b style={{ color: o.stok <= STOK_TIPIS ? 'var(--red)' : 'inherit' }}>{o.stok}</b>{' '}
-                              {o.satuan}
+                              <small>{m.kategori}</small>
                             </td>
                             <td>
-                              <div style={{ display: 'flex', gap: 4 }}>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={stokMasuk[o.id] || ''}
-                                  onChange={(e) => setStokMasuk({ ...stokMasuk, [o.id]: e.target.value })}
-                                  placeholder="+0"
-                                  style={{ width: 64, padding: '6px 8px', border: '1.5px solid var(--line)', borderRadius: 8 }}
-                                />
-                                <button type="button" className="btn btn-green btn-small" onClick={() => tambahStok(o.id)}>
-                                  + Stok
-                                </button>
-                              </div>
+                              {rupiah(m.harga)}
+                              <br />
+                              <small>/{m.satuan}</small>
                             </td>
                             <td>
-                              <div style={{ display: 'flex', gap: 4 }}>
-                                <button type="button" className="btn btn-outline btn-small" onClick={() => bukaFormObat(o)}>
-                                  Edit
-                                </button>
-                                <button type="button" className="btn btn-danger btn-small" onClick={() => hapusObat(o.id)}>
-                                  Hapus
-                                </button>
-                              </div>
+                              <span className={m.stok <= 0 ? 'stok-habis' : m.stok <= STOK_TIPIS ? 'stok-tipis' : ''}>
+                                {m.stok} {m.satuan}
+                              </span>
+                              <br />
+                              <input
+                                type="number"
+                                min="1"
+                                inputMode="numeric"
+                                className="input-mini"
+                                placeholder="+ Stok"
+                                value={stokMasuk[m.id] || ''}
+                                onChange={(e) => setStokMasuk({ ...stokMasuk, [m.id]: e.target.value })}
+                              />
+                              <button type="button" className="btn btn-outline btn-mini" onClick={() => tambahStok(m.id)}>
+                                + Stok
+                              </button>
+                            </td>
+                            <td>
+                              <button type="button" className="btn btn-outline btn-mini" onClick={() => bukaFormMenu(m)}>
+                                Edit
+                              </button>{' '}
+                              <button type="button" className="btn btn-danger btn-mini" onClick={() => hapusMenu(m.id)}>
+                                Hapus
+                              </button>
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
+                  {menu.length === 0 && <p className="muted">Belum ada menu. Tambahkan menu pertama.</p>}
                 </div>
               </>
             )}
 
-            {/* ---------- REKAP EXCEL (ADMIN) ---------- */}
+            {/* ---------- REKAP ---------- */}
             {tab === 'rekap' && (
               <>
                 <div className="section-head">
                   <h3>Rekap Pesanan</h3>
                 </div>
                 <div className="card">
-                  <div className="field-row" style={{ alignItems: 'flex-end' }}>
-                    <div className="field" style={{ marginBottom: 0 }}>
-                      <label>Tanggal</label>
-                      <input
-                        type="date"
-                        value={tglRekap}
-                        disabled={rekapSemua}
-                        onChange={(e) => setTglRekap(e.target.value)}
-                      />
-                    </div>
-                    <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13.5, fontWeight: 700, paddingBottom: 10 }}>
-                      <input
-                        type="checkbox"
-                        checked={rekapSemua}
-                        onChange={(e) => setRekapSemua(e.target.checked)}
-                      />
-                      Semua tanggal
-                    </label>
+                  <label>
+                    <input type="checkbox" checked={rekapSemua} onChange={(e) => setRekapSemua(e.target.checked)} /> Semua tanggal
+                  </label>
+                  <div className="field" style={{ marginTop: 12 }}>
+                    <label>Tanggal</label>
+                    <input
+                      type="date"
+                      value={tglRekap}
+                      onChange={(e) => setTglRekap(e.target.value)}
+                      disabled={rekapSemua}
+                    />
                   </div>
-                  <div className="mt">
-                    <button type="button" className="btn btn-primary btn-block" onClick={eksporCSV}>
-                      Ekspor Rekap ke Excel (CSV)
-                    </button>
-                    <p className="muted center mt">
-                      File CSV (pemisah titik koma, UTF-8 BOM) — bisa langsung dibuka di Excel.
-                    </p>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="table-scroll">
-                    <table>
+                  <button type="button" className="btn btn-primary" onClick={eksporCSV}>
+                    Unduh Rekap Excel (CSV)
+                  </button>
+                  <p className="muted">Format CSV dipisah titik koma (;) agar rapi dibuka di Excel.</p>
+                  <div className="table-wrap">
+                    <table className="table">
                       <thead>
                         <tr>
                           <th>Nama Item</th>
@@ -1601,20 +1716,14 @@ export default function Home() {
                         </tr>
                       </thead>
                       <tbody>
-                        {pesananRekap().length === 0 && (
-                          <tr>
-                            <td colSpan={3} className="muted">
-                              Tidak ada pesanan pada filter ini.
-                            </td>
-                          </tr>
-                        )}
                         {pesananRekap().flatMap((p) =>
                           p.items.map((it, i) => (
                             <tr key={`${p.id}-${i}`}>
                               <td>{it.nama}</td>
                               <td>{p.username}</td>
                               <td>
-                                {it.qty} {it.satuan}
+                                {it.qty} {it.satuan} ({it.kemasan || '-'}) —{' '}
+                                {rupiah(it.subtotal ?? (it.harga || 0) * it.qty)}
                               </td>
                             </tr>
                           ))
@@ -1622,80 +1731,79 @@ export default function Home() {
                       </tbody>
                     </table>
                   </div>
+                  {pesananRekap().length === 0 && <p className="muted">Tidak ada pesanan pada tanggal ini.</p>}
                 </div>
               </>
             )}
 
-            {/* ---------- PENGATURAN (ADMIN) ---------- */}
+            {/* ---------- PENGATURAN ---------- */}
             {tab === 'pengaturan' && (
               <>
                 <div className="section-head">
-                  <h3>Pengaturan Toko</h3>
+                  <h3>Pengaturan</h3>
                 </div>
-                {pesanPengaturan && <div className="success">{pesanPengaturan}</div>}
-                <form className="card" onSubmit={simpanPengaturanUmum}>
-                  <h3>Info Toko</h3>
-                  <div className="field">
-                    <label>Nama Toko</label>
-                    <input value={setNamaToko} onChange={(e) => setSetNamaToko(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Nomor WhatsApp Admin</label>
-                    <input
-                      value={setWa}
-                      onChange={(e) => setSetWa(e.target.value)}
-                      placeholder="628xxxxxxxxxx"
-                      inputMode="tel"
-                    />
-                  </div>
-                  <button className="btn btn-primary" type="submit">
-                    Simpan Info Toko
-                  </button>
-                </form>
-                <form className="card" onSubmit={gantiPasswordAdmin}>
-                  <h3>Ganti Password Admin</h3>
-                  <div className="field">
-                    <label>Password Lama</label>
-                    <input type="password" value={passLama} onChange={(e) => setPassLama(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Password Baru (min. 4 karakter)</label>
-                    <input type="password" value={passBaru} onChange={(e) => setPassBaru(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Konfirmasi Password Baru</label>
-                    <input type="password" value={passKonfirm} onChange={(e) => setPassKonfirm(e.target.value)} />
-                  </div>
-                  <button className="btn btn-primary" type="submit">
-                    Ganti Password
-                  </button>
-                </form>
                 <div className="card">
-                  <h3>Akun Pelanggan Terdaftar</h3>
-                  {akun.length === 0 ? (
-                    <p className="muted">Belum ada pelanggan yang mendaftar.</p>
-                  ) : (
-                    <div className="table-scroll">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Nama</th>
-                            <th>Username</th>
-                            <th>Terdaftar</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {akun.map((a) => (
-                            <tr key={a.username}>
-                              <td>{a.nama}</td>
-                              <td>{a.username}</td>
-                              <td>{a.dibuat ? fmtTanggal(a.dibuat) : '-'}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                  <form onSubmit={simpanPengaturanUmum}>
+                    <h3>Info Warung</h3>
+                    {pesanPengaturan && <div className="success">{pesanPengaturan}</div>}
+                    <div className="field">
+                      <label>Nama Warung</label>
+                      <input value={setNamaToko} onChange={(e) => setSetNamaToko(e.target.value)} />
                     </div>
-                  )}
+                    <div className="field">
+                      <label>Nomor WhatsApp Admin</label>
+                      <input value={setWa} onChange={(e) => setSetWa(e.target.value)} placeholder="628xxxxxxxxxx" inputMode="tel" />
+                    </div>
+                    <div className="field">
+                      <label>Alamat Warung</label>
+                      <textarea value={setAlamat} onChange={(e) => setSetAlamat(e.target.value)} rows={2} placeholder="Alamat warung" />
+                    </div>
+                    <button className="btn btn-primary" type="submit">
+                      Simpan Info Warung
+                    </button>
+                  </form>
+                </div>
+                <div className="card">
+                  <form onSubmit={gantiPasswordAdmin}>
+                    <h3>Ganti Password Admin</h3>
+                    <div className="field">
+                      <label>Password Lama</label>
+                      <input type="password" value={passLama} onChange={(e) => setPassLama(e.target.value)} autoComplete="current-password" />
+                    </div>
+                    <div className="field">
+                      <label>Password Baru (min. 4 karakter)</label>
+                      <input type="password" value={passBaru} onChange={(e) => setPassBaru(e.target.value)} autoComplete="new-password" />
+                    </div>
+                    <div className="field">
+                      <label>Konfirmasi Password Baru</label>
+                      <input type="password" value={passKonfirm} onChange={(e) => setPassKonfirm(e.target.value)} autoComplete="new-password" />
+                    </div>
+                    <button className="btn btn-primary" type="submit">
+                      Ganti Password
+                    </button>
+                  </form>
+                </div>
+                <div className="card">
+                  <h3>Pelanggan Terdaftar ({akun.length})</h3>
+                  <div className="table-wrap">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Nama</th>
+                          <th>Username</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {akun.map((a) => (
+                          <tr key={a.username}>
+                            <td>{a.nama}</td>
+                            <td>{a.username}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {akun.length === 0 && <p className="muted">Belum ada pelanggan terdaftar.</p>}
                 </div>
               </>
             )}
@@ -1703,58 +1811,131 @@ export default function Home() {
         )}
       </div>
 
-      {/* ---------- Navigasi bawah gelap membulat ---------- */}
-      <nav className="bottomnav">
-        {user.peran === 'pelanggan' ? (
-          <>
-            <button type="button" className={tab === 'katalog' ? 'active' : ''} onClick={() => setTab('katalog')}>
-              <span className="ico">⌂</span>Beranda
+      {/* ---------- BOTTOM NAV ---------- */}
+      {user && user.peran === 'pelanggan' && (
+        <nav className="bottom-nav">
+          <button
+            type="button"
+            className={`nav-item${tab === 'katalog' ? ' active' : ''}`}
+            onClick={() => setTab('katalog')}
+          >
+            <span className="nav-ico">⌂</span>
+            Beranda
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'cari' ? ' active' : ''}`}
+            onClick={() => setTab('cari')}
+          >
+            <span className="nav-ico">⌕</span>
+            Cari
+          </button>
+          <button
+            type="button"
+            className={`nav-item nav-center${tab === 'keranjang' ? ' active' : ''}`}
+            onClick={() => setTab('keranjang')}
+          >
+            <span className="nav-center-ico">
+              🛒
+              {jumlahKeranjang() > 0 && (
+                <span className="badge-cart" key={jumlahKeranjang()}>
+                  {jumlahKeranjang()}
+                </span>
+              )}
+            </span>
+            Keranjang
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'favorit' ? ' active' : ''}`}
+            onClick={() => setTab('favorit')}
+          >
+            <span className="nav-ico">♥</span>
+            Favorit
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'profil' || tab === 'pesanan' ? ' active' : ''}`}
+            onClick={() => setTab('profil')}
+          >
+            <span className="nav-ico">☺</span>
+            Profil
+          </button>
+        </nav>
+      )}
+      {user && user.peran === 'admin' && (
+        <nav className="bottom-nav">
+          <button
+            type="button"
+            className={`nav-item${tab === 'dashboard' ? ' active' : ''}`}
+            onClick={() => setTab('dashboard')}
+          >
+            <span className="nav-ico">▦</span>
+            Dasbor
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'pesanan' ? ' active' : ''}`}
+            onClick={() => setTab('pesanan')}
+          >
+            <span className="nav-ico">≡</span>
+            Pesanan
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'menu' ? ' active' : ''}`}
+            onClick={() => setTab('menu')}
+          >
+            <span className="nav-ico">🍲</span>
+            Menu
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'rekap' ? ' active' : ''}`}
+            onClick={() => setTab('rekap')}
+          >
+            <span className="nav-ico">▤</span>
+            Rekap
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === 'pengaturan' ? ' active' : ''}`}
+            onClick={() => setTab('pengaturan')}
+          >
+            <span className="nav-ico">⚙</span>
+            Pengaturan
+          </button>
+        </nav>
+      )}
+
+      {/* ---------- POPUP INFORMASI ---------- */}
+      {showInfo && (
+        <div className="info-overlay" onClick={() => setShowInfo(false)}>
+          <div className="info-card anim-pop" onClick={(e) => e.stopPropagation()}>
+            <img src="/logo-campur-sari.png" alt="Campur Sari" className="logo-mark-img" />
+            <h3>{pengaturan.namaToko}</h3>
+            <p>
+              Tahu bakso isi 4 dengan harga Rp2.000/pcs. Bisa dibeli satuan, bisa juga kemasan vakum (frozen) untuk
+              stok di rumah — tinggal kukus atau goreng.
+            </p>
+            <p>
+              Pesan lewat aplikasi, bayar tunai, transfer, atau QRIS. Pesananmu langsung diproses dan diantar sampai
+              rumah.
+            </p>
+            <p className="muted">
+              Alamat: {pengaturan.alamatToko}
+              <br />
+              WhatsApp:{' '}
+              <a href={`https://wa.me/${pengaturan.waAdmin}`} target="_blank" rel="noreferrer">
+                {pengaturan.waAdmin}
+              </a>
+            </p>
+            <button type="button" className="btn btn-primary" onClick={() => setShowInfo(false)}>
+              Tutup
             </button>
-            <button type="button" className={tab === 'cari' ? 'active' : ''} onClick={() => setTab('cari')}>
-              <span className="ico">⌕</span>Cari
-            </button>
-            <div className="nav-center">
-              <button
-                type="button"
-                className={`nav-center-btn${tab === 'keranjang' ? ' active' : ''}`}
-                aria-label="Keranjang"
-                onClick={() => setTab('keranjang')}
-              >
-                ▣
-                {jumlahKeranjang() > 0 && <span className="cart-count">{jumlahKeranjang()}</span>}
-              </button>
-            </div>
-            <button type="button" className={tab === 'favorit' ? 'active' : ''} onClick={() => setTab('favorit')}>
-              <span className="ico">♥</span>Favorit
-            </button>
-            <button
-              type="button"
-              className={tab === 'profil' || tab === 'pesanan' ? 'active' : ''}
-              onClick={() => setTab('profil')}
-            >
-              <span className="ico">◉</span>Profil
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>
-              <span className="ico">▦</span>Dasbor
-            </button>
-            <button type="button" className={tab === 'pesanan' ? 'active' : ''} onClick={() => setTab('pesanan')}>
-              <span className="ico">☰</span>Pesanan
-            </button>
-            <button type="button" className={tab === 'obat' ? 'active' : ''} onClick={() => setTab('obat')}>
-              <span className="ico">✚</span>Obat
-            </button>
-            <button type="button" className={tab === 'rekap' ? 'active' : ''} onClick={() => setTab('rekap')}>
-              <span className="ico">▤</span>Rekap
-            </button>
-            <button type="button" className={tab === 'pengaturan' ? 'active' : ''} onClick={() => setTab('pengaturan')}>
-              <span className="ico">⚙</span>Pengaturan
-            </button>
-          </>
-        )}
-      </nav>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Gudang Obat',
-  description: 'Gudang Obat — Belanja obat per item, mudah dan cepat.',
+  title: 'Tahu Bakso Paang',
+  description: 'Tahu Bakso Paang (Campur Sari) — Tahu bakso isi 4, Rp2.000/pcs. Bisa satuan, bisa kemasan vakum.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/icon.svg',
@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#0f766e',
+  themeColor: '#EE2737',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -22,11 +22,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <head>
-        <meta name="theme-color" content="#0f766e" />
+        <meta name="theme-color" content="#EE2737" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Gudang Obat" />
+        <meta name="apple-mobile-web-app-title" content="Tahu Bakso Paang" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/icon.svg" />
         <link rel="apple-touch-icon" href="/icon.svg" />
