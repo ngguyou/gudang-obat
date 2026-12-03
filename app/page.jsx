@@ -186,6 +186,9 @@ function kemasanOptions(o) {
     return [
       { label: '1 KG', kali: 1, harga: o.harga },
       { label: '10 KG', kali: 10, harga: o.harga * 10 },
+      { label: '100 KG', kali: 100, harga: o.harga * 100 },
+      { label: '1 Ton', kali: 1000, harga: o.harga * 1000 },
+      { label: '5 Ton', kali: 5000, harga: o.harga * 5000 },
     ];
   if (o.satuan === 'strip')
     return [
