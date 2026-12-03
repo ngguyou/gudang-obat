@@ -26,7 +26,7 @@ const LS = {
 };
 
 const KATEGORI = ['CHEMICAL'];
-const SATUAN = ['box', 'drum'];
+const SATUAN = ['box', 'drum', 'drigen'];
 const STOK_TIPIS = 10; // stok <= 10 dianggap menipis
 
 /* ================= DATA CONTOH — bisa diubah admin lewat Kelola Obat ================= */
@@ -632,7 +632,7 @@ export default function Home() {
     const nama = (f.nama || '').trim();
     const stok = Number(f.stok);
     const berat = Number(f.berat);
-    if (!nama || !f.kategori || !['box', 'drum'].includes(f.satuan) || !(stok >= 0) || !(berat >= 0)) {
+    if (!nama || !f.kategori || !SATUAN.includes(f.satuan) || !(stok >= 0) || !(berat >= 0)) {
       setPesanObat('Isi nama, kategori, satuan (box/drum), stok (>= 0), dan berat per satuan (>= 0) dengan benar.');
       return;
     }
