@@ -1,17 +1,18 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Tahu Bakso Paang',
-  description: 'Tahu Bakso Paang (Campur Sari) — Tahu bakso isi 4, Rp2.000/pcs. Bisa satuan, bisa kemasan vakum.',
+  title: 'Dashboard Tahu Bakso Paang',
+  description:
+    'Dashboard admin Tahu Bakso Paang (Campur Sari) — pesanan, omzet, stok, dan pengaturan. Tanpa login.',
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: '/icon.svg',
-    apple: '/icon.svg',
+    icon: '/icon-192.png',
+    apple: '/icon-192.png',
   },
 };
 
 export const viewport = {
-  themeColor: '#EE2737',
+  themeColor: '#00AA13',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -22,14 +23,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <head>
-        <meta name="theme-color" content="#EE2737" />
+        <meta name="theme-color" content="#00AA13" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Tahu Bakso Paang" />
+        <meta name="apple-mobile-web-app-title" content="Dashboard Tahu Bakso" />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="icon" href="/icon.svg" />
-        <link rel="apple-touch-icon" href="/icon.svg" />
+        <link rel="icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
       <body>
         {children}

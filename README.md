@@ -1,63 +1,68 @@
-# Tahu Bakso Paang
+# Dashboard Tahu Bakso Paang (Campur Sari)
 
-Aplikasi jual Tahu Bakso Paang, merek Campur Sari (Next.js 14 + PWA, static export).
-Pelanggan pesan tahu bakso per pcs dari katalog; admin warung mengelola menu,
-pesanan, stok, dan rekap Excel. Data bersama (menu, akun, pesanan, pengaturan)
-tersimpan di Firestore (proyek gudang-obat1, terpisah dari Absensi) supaya
-pesanan dari HP mana pun langsung terlihat admin. Keranjang, favorit, dan sesi
-login tetap di localStorage per perangkat.
+Dashboard admin **tanpa login** untuk warung Tahu Bakso Paang — langsung terbuka
+ke dashboard, tidak ada layar login sama sekali.
 
-> Dulu aplikasi ini adalah Gudang Obat (82 chemical). Data chemical lama sudah
-> di-backup ke `~/workspace/backups/gudang-obat-chemicals-2026-12-03.json`.
+**MENGGANTIKAN aplikasi toko merah "Tahu Bakso Paang"** di repo
+`ngguyou/gudang-obat` + proyek Vercel `gudangalfian`
+(https://gudangalfian.vercel.app/) — bukan aplikasi terpisah.
 
-## Harga & menu
+## Gaya
 
-- **Rp2.000/pcs** untuk keempat taso (Keju, Jamur, Mercon, Sosis — isi 4 per
-  porsi). Bisa **Satuan** atau **Kemasan Vakum (Frozen)**, harga per pcs tetap.
-- **Tahu Bakso Frozen (Kemasan Vakum, isi 10 pcs) — Rp20.000/pack.**
-  ⚠️ Harga frozen ini ASUMSI (10 × Rp2.000), perlu konfirmasi user.
-- Stok awal 100 per item (placeholder, admin bisa ubah di Kelola Menu).
-- WA penjual: **6282220753165**. Alamat warung placeholder:
-  "Purworejo, Jawa Tengah (alamat lengkap menyusul)".
+Hijau Gojek `#00AA13` seperti aplikasi Lek Supi (bukan merah seperti toko lama):
+header hijau gradien, kartu statistik, carousel ringkasan, menu cepat,
+kartu putih, bottom nav, animasi masuk yang halus, PWA.
+
+## Data
+
+Baca real-time (`onSnapshot`) dari Firestore proyek **gudang-obat1** — data
+yang SAMA dengan aplikasi toko/jualan:
+
+- Koleksi `pesanan` — order toko (nomor `TB-YYYYMMDD-xxx`, pelanggan, items,
+  total, status Diproses/Selesai/Dibatalkan)
+- Koleksi `menu` — 5 menu Tahu Bakso (4 taso @ Rp2.000/pcs + Frozen
+  Rp20.000/pack) dengan stok
+- Koleksi `pengaturan` doc `utama` — nama toko, WA admin, alamat warung
+
+Tidak ada localStorage untuk data pesanan/menu.
 
 ## Fitur
 
-- **Login 2 peran** — Admin (`admin` / `admin123`, bisa diganti di Pengaturan) dan
-  Pelanggan (daftar akun sendiri di aplikasi). Tanpa login tidak bisa checkout.
-- **Beranda pelanggan** — Hero banner promo, banner poster asli, chip kategori
-  (Semua, Populer, Baru, Taso, Frozen Food), kartu menu 2 kolom dengan foto asli
-  + tombol + bundar. Klik kartu membuka **halaman detail**: foto besar, pilih
-  kemasan (Satuan / Kemasan Vakum), jumlah pcs, total harga, tombol
-  "Tambah ke Keranjang" + favorit (hati).
-- **Keranjang & checkout** — nama penerima, nomor HP, alamat pengiriman,
-  pembayaran Tunai / Transfer / QRIS, nomor order `TB-YYYYMMDD-001`,
-  konfirmasi via WhatsApp penjual. Pesanan langsung **Diproses** + stok
-  berkurang otomatis dalam satu batch.
-- **Riwayat pesanan pelanggan** — status Diproses → Selesai / Dibatalkan;
-  batalkan mengembalikan stok.
-- **Dashboard admin** — statistik pesanan & pemasukan hari ini, daftar pesanan
-  terbaru (Selesai / Batalkan).
-- **Kelola menu** — tambah/edit/hapus menu, ubah harga & stok, stok masuk.
-- **Rekap Excel (admin)** — filter per tanggal + ekspor CSV (pemisah `;`, UTF-8
-  BOM, langsung bisa dibuka di Excel). Kolom: Nama Item | Akun Pemesanan |
-  Jumlah (qty + satuan + kemasan + subtotal).
-- **Popup Informasi (⋮)** — deskripsi aplikasi, alamat, dan WhatsApp penjual.
-- **PWA** — manifest + service worker `tahu-bakso-v1` (network-first untuk
-  halaman), ikon logo Campur Sari.
+- **Beranda:** 4 kartu statistik (Pesanan hari ini, Omzet hari ini tanpa yang
+  dibatalkan, Perlu diproses, Stok menipis < 10), carousel ringkasan, menu
+  cepat, 5 pesanan terbaru.
+- **Pesanan:** semua pesanan + filter tanggal dan filter status; tombol
+  Selesai / Batalkan (batalkan mengembalikan stok, pola `writeBatch` yang sama
+  seperti aplikasi toko).
+- **Stok:** 5 menu dengan stok saat ini + tambah stok cepat (+10 / +50) dan
+  input manual + Simpan.
+- **Pengaturan:** ubah nama toko, nomor WA admin, alamat warung (simpan ke
+  `pengaturan/utama`). Tidak ada pengaturan login/password.
+- **PWA:** manifest "Dashboard Tahu Bakso Paang", theme `#00AA13`, service
+  worker network-first untuk halaman (cache `dashboard-tahu-bakso-v1`).
 
-## Menjalankan lokal
+## Perhatian — tanpa login
+
+Siapa pun yang memegang link dashboard ini bisa melihat pesanan dan mengubah
+status. Jangan sebarkan link sembarangan. (Keputusan user: tanpa login.)
+
+## Build
 
 ```bash
-cd ~/workspace/nextjs-gudang-obat
 npm install
-npm run dev        # buka http://localhost:3000
-npm run build      # hasil static di out/
+npm run build   # Next.js 14.2.35, React 18.3.1, output: 'export'
 ```
 
-Untuk melihat hasil build statis:
+## Catatan penggantian toko merah
 
-```bash
-npx serve out/    # lalu buka alamat yang ditampilkan
-```
-
-Catatan: service worker hanya aktif lewat HTTP(S), bukan `file://`.
+- Dashboard TIDAK memakai foto-foto toko merah (`public/menu/*.jpg`,
+  `public/poster-tahu-bakso-paang.jpg`) — satu-satunya aset yang dipakai ulang
+  adalah logo Campur Sari (`public/logo-campur-sari.png`).
+- File toko merah yang harus DIHAPUS dari repo saat push: 5 foto di
+  `public/menu/` + `public/poster-tahu-bakso-paang.jpg`.
+- Pengguna yang sudah install PWA toko merah akan menerima dashboard saat
+  update (manifest + service worker diganti di URL yang sama).
+- Tombol "Buka Toko" di Menu Cepat masih mengarah ke
+  https://gudangalfian.vercel.app/ — setelah penggantian, URL itu adalah
+  dashboard itu sendiri; sebaiknya tombol itu dihapus/diganti pada edit
+  berikutnya.
