@@ -25,27 +25,95 @@ const LS = {
   sesi: 'gudang-obat-sesi',
 };
 
-const KATEGORI = ['Demam & Nyeri', 'Antibiotik', 'Vitamin', 'Batuk & Flu', 'Pencernaan', 'Lainnya'];
+const KATEGORI = ['CHEMICAL'];
 const SATUAN = ['strip', 'botol', 'box'];
 const PEMBAYARAN = ['Tunai', 'Transfer', 'QRIS'];
 const STOK_TIPIS = 10; // stok <= 10 dianggap menipis
 
 /* ================= DATA CONTOH — bisa diubah admin lewat Kelola Obat ================= */
 const OBAT_CONTOH = [
-  { id: 'obt-01', nama: 'Paracetamol 500 mg', kategori: 'Demam & Nyeri', harga: 5000, stok: 120, satuan: 'strip', deskripsi: 'Pereda demam dan nyeri ringan.' , populer: true, baru: false, rating: 4.9, ulasan: 214 },
-  { id: 'obt-02', nama: 'Ibuprofen 400 mg', kategori: 'Demam & Nyeri', harga: 12000, stok: 80, satuan: 'strip', deskripsi: 'Pereda nyeri dan peradangan.' , populer: false, baru: false, rating: 4.7, ulasan: 96 },
-  { id: 'obt-03', nama: 'Amoxicillin 500 mg', kategori: 'Antibiotik', harga: 25000, stok: 8, satuan: 'strip', deskripsi: 'Antibiotik untuk infeksi bakteri. Harus sesuai resep dokter.' , populer: false, baru: false, rating: 4.8, ulasan: 132 },
-  { id: 'obt-04', nama: 'Cefadroxil 500 mg', kategori: 'Antibiotik', harga: 30000, stok: 45, satuan: 'strip', deskripsi: 'Antibiotik untuk infeksi kulit dan saluran kemih.' , populer: false, baru: false, rating: 4.6, ulasan: 58 },
-  { id: 'obt-05', nama: 'Vitamin C 500 mg', kategori: 'Vitamin', harga: 15000, stok: 150, satuan: 'strip', deskripsi: 'Menjaga daya tahan tubuh.' , populer: true, baru: false, rating: 4.9, ulasan: 301 },
-  { id: 'obt-06', nama: 'Vitamin B Complex', kategori: 'Vitamin', harga: 20000, stok: 90, satuan: 'strip', deskripsi: 'Membantu metabolisme dan mengurangi kelelahan.' , populer: false, baru: false, rating: 4.7, ulasan: 88 },
-  { id: 'obt-07', nama: 'OBH Combi Batuk', kategori: 'Batuk & Flu', harga: 18000, stok: 70, satuan: 'botol', deskripsi: 'Sirup obat batuk berdahak dan tidak berdahak.' , populer: true, baru: false, rating: 4.8, ulasan: 176 },
-  { id: 'obt-08', nama: 'Ambroxol 30 mg', kategori: 'Batuk & Flu', harga: 10000, stok: 65, satuan: 'strip', deskripsi: 'Pengencer dahak untuk batuk berdahak.' , populer: false, baru: false, rating: 4.6, ulasan: 74 },
-  { id: 'obt-09', nama: 'Cetirizine 10 mg', kategori: 'Batuk & Flu', harga: 8000, stok: 100, satuan: 'strip', deskripsi: 'Anti alergi: gatal, bersin, dan hidung meler.' , populer: false, baru: false, rating: 4.8, ulasan: 143 },
-  { id: 'obt-10', nama: 'Antasida DOEN', kategori: 'Pencernaan', harga: 7000, stok: 110, satuan: 'strip', deskripsi: 'Meredakan sakit maag dan kembung.' , populer: true, baru: false, rating: 4.9, ulasan: 167 },
-  { id: 'obt-11', nama: 'Omeprazole 20 mg', kategori: 'Pencernaan', harga: 22000, stok: 10, satuan: 'strip', deskripsi: 'Mengurangi asam lambung berlebih.' , populer: false, baru: true, rating: 4.7, ulasan: 41 },
-  { id: 'obt-12', nama: 'Oralit 200 ml', kategori: 'Lainnya', harga: 18000, stok: 40, satuan: 'box', deskripsi: 'Mengganti cairan tubuh saat diare.' , populer: false, baru: false, rating: 4.5, ulasan: 63 },
-  { id: 'obt-13', nama: 'Minyak Kayu Putih 60 ml', kategori: 'Lainnya', harga: 25000, stok: 55, satuan: 'botol', deskripsi: 'Menghangatkan badan, meredakan kembung.' , populer: false, baru: false, rating: 4.8, ulasan: 129 },
-  { id: 'obt-14', nama: 'Betadine Antiseptik 30 ml', kategori: 'Lainnya', harga: 20000, stok: 48, satuan: 'botol', deskripsi: 'Antiseptik untuk membersihkan luka.' , populer: false, baru: true, rating: 4.7, ulasan: 52 },
+  { id: 'chem-01', nama: 'ACETONE', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-02', nama: 'ACE FILLER', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-03', nama: 'ASAM CUKA', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-04', nama: 'ASAM CUKA (GLACIAL)-DK', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-05', nama: 'BELSOFT 200', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-06', nama: 'BIOPERSOL KP', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-07', nama: 'BIOMEGAPAL PS 70', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-08', nama: 'BINDER PP', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-09', nama: 'CEROFIL KX-18', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-10', nama: 'CITRIT ACID', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-11', nama: 'CUSO4', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-12', nama: 'DEFOAMER PHD', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-13', nama: 'DEMINOL FEOK CONC', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-14', nama: 'DEMULGEN SA-LT', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-15', nama: 'DEXTROSE MONOHYDRATE', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-16', nama: 'DYEFIX NCC NEW', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-17', nama: 'ESKALET DA-FD', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-18', nama: 'ESKAPOL SN-FA', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-19', nama: 'ESKASOFT AMZ-SP', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-20', nama: 'ESKAZYME DA CONC', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-21', nama: 'ESKAWET WN-LF', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-22', nama: 'ESKAWET WA-M 50', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-23', nama: 'ETHYL ACETAT', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-24', nama: 'FISSAT HP CONC I', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-25', nama: 'FIX 65 A', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-26', nama: 'FRONTAGE FB-3100', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-27', nama: 'GLISERIN', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-28', nama: 'H2O2 50%', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-29', nama: 'HYBLANCO BBU NEW', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-30', nama: 'HYBRON ABC CONC', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-31', nama: 'HYBRON ODS POWDER', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-32', nama: 'LEUCHOPOR BAPB', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-33', nama: 'LIPOTOL SK-150', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-34', nama: 'LOCANIT WG', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-35', nama: 'LUXACID', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-36', nama: 'OXALIC ACID', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-37', nama: 'PERNAMUL 855 NEW', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-38', nama: 'PRIMASTIFF MP', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-39', nama: 'PRIMABRITE PMS A1-R', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-40', nama: 'PVA 2488', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-41', nama: 'REMOVER GM', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-42', nama: 'RH-NB 685B-2C', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-43', nama: 'RUCOGEN SOP 200 NEW - ID', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-44', nama: 'RUCOGEN WBL', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-45', nama: 'RUCOGUARD AFR NEW', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-46', nama: 'RUCOLASE HCC', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-47', nama: 'RUCOLIN CSM 500', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-48', nama: 'RUCO-PLAST HHL', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-49', nama: 'RUCORIT GUR NEW-ID', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-50', nama: 'RUCOSTAB OKN', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-51', nama: 'RUCOWET RDX 50', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-52', nama: 'RUCOWET VGO 50', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-53', nama: 'SERA QUEST C-BAM', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-54', nama: 'SILICONE AMZ-10', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-55', nama: 'SKY VDN NEW', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-56', nama: 'SODA ASH', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-57', nama: 'SODIUM BIKARBONAT', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-58', nama: 'SODIUM HYDROSULFITE', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-59', nama: 'SODIUM HYDROSULFITE HANSOL', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-60', nama: 'SODIUM NITRIT', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-61', nama: 'SODIUM SULPHATE', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-62', nama: 'SOFNOL PE200W', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-63', nama: 'SOFTENER FLAKE', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-64', nama: 'SOLIDOKOLL FC AM', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-65', nama: 'SOLUSOFT NUP LIQ', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-66', nama: 'STABIROL CPN', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-67', nama: 'STARBLITZ CA', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-68', nama: 'STOCK WHITE 2 BV', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-69', nama: 'STOCK WHITE OL', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-70', nama: 'SUNSOLT LM-7', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-71', nama: 'SUNSOLT YKDB', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-72', nama: 'SUNVAC 05XT', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-73', nama: 'TERAPRINT AP', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-74', nama: 'TERAPRINT PN', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-75', nama: 'TERAPRINT RTA', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-76', nama: 'TEXPORT D-580', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-77', nama: 'THICKENER MG-20', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-78', nama: 'TRIHAND NPE', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-79', nama: 'UREA', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-80', nama: 'VEROLAN NBA', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-81', nama: 'VEROLAN NEW', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
+  { id: 'chem-82', nama: 'ZDR 811', kategori: 'CHEMICAL', harga: 0, stok: 0, satuan: 'KG', deskripsi: '', populer: false, baru: false, rating: 0, ulasan: 0 },
 ];
 
 const PENGATURAN_AWAL = {
@@ -114,6 +182,11 @@ const BADGE_STATUS = {
    sendiri dan "kali" = berapa unit stok yang dipakai per kemasan. */
 function kemasanOptions(o) {
   if (!o) return [];
+  if (o.satuan === 'KG')
+    return [
+      { label: '1 KG', kali: 1, harga: o.harga },
+      { label: '10 KG', kali: 10, harga: o.harga * 10 },
+    ];
   if (o.satuan === 'strip')
     return [
       { label: '1 strip', kali: 1, harga: o.harga },
@@ -579,7 +652,7 @@ export default function Home() {
     setFormObat(
       item
         ? { ...item }
-        : { id: '', nama: '', kategori: KATEGORI[0], harga: '', stok: '', satuan: 'strip', deskripsi: '' }
+        : { id: '', nama: '', kategori: KATEGORI[0], harga: '', stok: '', satuan: 'KG', deskripsi: '' }
     );
   }
   async function simpanFormObat(e) {
@@ -614,7 +687,7 @@ export default function Home() {
         await updateDoc(doc(db, 'obat', f.id), data);
         setPesanObat('Obat berhasil diubah.');
       } else {
-        const idBaru = 'obt-' + Date.now();
+        const idBaru = 'chem-' + Date.now();
         await setDoc(doc(db, 'obat', idBaru), { ...data, urutan: obat.length, dibuatPada: serverTimestamp() });
         setPesanObat('Obat baru berhasil ditambahkan.');
       }
