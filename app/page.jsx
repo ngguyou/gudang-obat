@@ -1,14 +1,27 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { getDb } from '../lib/firebase';
+import {
+  collection,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp,
+  increment,
+  writeBatch,
+} from 'firebase/firestore';
 
-/* ================= Kunci localStorage (semua berawalan gudang-obat-) ================= */
+/* ================= Kunci localStorage (hanya yang per perangkat) =================
+   Data bersama (obat, akun, pesanan, pengaturan) kini di Firestore proyek
+   "Gudang Obat" (gudang-obat1) supaya pesanan dari HP mana pun terlihat admin.
+   Yang tetap di localStorage: keranjang, favorit, dan sesi login. */
 const LS = {
-  obat: 'gudang-obat-obat',
-  akun: 'gudang-obat-akun',
-  pesanan: 'gudang-obat-pesanan',
   keranjang: 'gudang-obat-keranjang',
   favorit: 'gudang-obat-favorit',
-  pengaturan: 'gudang-obat-pengaturan',
   sesi: 'gudang-obat-sesi',
 };
 
@@ -36,9 +49,10 @@ const OBAT_CONTOH = [
 ];
 
 const PENGATURAN_AWAL = {
+  adminUser: 'admin',
+  adminPass: 'admin123',
   namaToko: 'Gudang Obat',
   waAdmin: '6281234567890',
-  adminPass: 'admin123',
 };
 
 /* ================= Helper ================= */
@@ -138,6 +152,8 @@ function bintang(rating) {
 
 export default function Home() {
   const [ready, setReady] = useState(false);
+  const [errFb, setErrFb] = useState(''); // pesan bila Firebase tidak bisa dijangkau
+  const seedObatRef = useRef(false); // cegah seed obat contoh berulang
   const [user, setUser] = useState(null); // { username, nama, peran: 'admin' | 'pelanggan' }
   const [obat, setObat] = useState([]);
   const [akun, setAkun] = useState([]);
@@ -191,39 +207,91 @@ export default function Home() {
   const [passKonfirm, setPassKonfirm] = useState('');
   const [pesanPengaturan, setPesanPengaturan] = useState('');
 
-  /* ---------- Muat data dari localStorage saat pertama buka ---------- */
+  /* ---------- Muat data dari Firestore (real-time) + seed bila kosong ---------- */
   useEffect(() => {
-    const o = loadJSON(LS.obat, null);
-    setObat(o && o.length ? o : OBAT_CONTOH);
-    if (!o || !o.length) saveJSON(LS.obat, OBAT_CONTOH);
-    setAkun(loadJSON(LS.akun, []));
-    setPesanan(loadJSON(LS.pesanan, []));
+    // Yang per perangkat tetap dari localStorage.
     setKeranjang(loadJSON(LS.keranjang, []));
     setFavorit(loadJSON(LS.favorit, []));
-    const p = loadJSON(LS.pengaturan, null);
-    setPengaturan(p || PENGATURAN_AWAL);
-    if (!p) saveJSON(LS.pengaturan, PENGATURAN_AWAL);
     const sesi = loadJSON(LS.sesi, null);
     if (sesi && sesi.username) {
       setUser(sesi);
       setTab(sesi.peran === 'admin' ? 'dashboard' : 'katalog');
     }
-    setReady(true);
+
+    const db = getDb();
+    if (!db) {
+      setErrFb('Firebase belum tersambung. Periksa koneksi internet lalu buka ulang aplikasi.');
+      setReady(true);
+      return;
+    }
+
+    // Obat: dengarkan real-time, urut sesuai daftar contoh; seed bila koleksi kosong.
+    const unsubObat = onSnapshot(
+      query(collection(db, 'obat'), orderBy('urutan')),
+      (snap) => {
+        if (snap.empty && !seedObatRef.current) {
+          seedObatRef.current = true;
+          const batch = writeBatch(db);
+          OBAT_CONTOH.forEach((o, i) => {
+            batch.set(doc(db, 'obat', o.id), { ...o, urutan: i, dibuatPada: serverTimestamp() });
+          });
+          batch.commit().catch(() => {});
+          return;
+        }
+        setObat(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setReady(true);
+      },
+      () => {
+        setErrFb('Tidak bisa memuat data obat dari server. Periksa koneksi internet lalu buka ulang aplikasi.');
+        setReady(true);
+      }
+    );
+
+    // Pesanan: dengarkan real-time (terbaru dulu) supaya pesanan baru langsung muncul di admin.
+    const unsubPesanan = onSnapshot(
+      query(collection(db, 'pesanan'), orderBy('dibuatPada', 'desc')),
+      (snap) => {
+        setPesanan(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      () => {}
+    );
+
+    // Akun pelanggan: dengarkan real-time (dipakai login & cek duplikat saat daftar).
+    const unsubAkun = onSnapshot(
+      collection(db, 'pengguna'),
+      (snap) => {
+        setAkun(snap.docs.map((d) => ({ username: d.id, ...d.data() })));
+      },
+      () => {}
+    );
+
+    // Pengaturan: dengarkan doc utama; seed admin/admin123 bila belum ada.
+    const unsubPengaturan = onSnapshot(
+      doc(db, 'pengaturan', 'utama'),
+      (snap) => {
+        if (!snap.exists()) {
+          setDoc(doc(db, 'pengaturan', 'utama'), PENGATURAN_AWAL).catch(() => {});
+          setPengaturan(PENGATURAN_AWAL);
+          return;
+        }
+        setPengaturan({ ...PENGATURAN_AWAL, ...snap.data() });
+      },
+      () => {}
+    );
+
+    return () => {
+      unsubObat();
+      unsubPesanan();
+      unsubAkun();
+      unsubPengaturan();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* ---------- Penyimpan ---------- */
-  function simpanObat(list) {
-    setObat(list);
-    saveJSON(LS.obat, list);
-  }
-  function simpanAkun(list) {
-    setAkun(list);
-    saveJSON(LS.akun, list);
-  }
-  function simpanPesanan(list) {
-    setPesanan(list);
-    saveJSON(LS.pesanan, list);
-  }
+  /* ---------- Penyimpan ----------
+     Obat, akun, pesanan, dan pengaturan ditulis ke Firestore (state lokal
+     ikut berubah sendiri lewat onSnapshot). Keranjang & favorit tetap
+     di localStorage karena memang per perangkat. */
   function simpanKeranjang(list) {
     setKeranjang(list);
     saveJSON(LS.keranjang, list);
@@ -236,9 +304,12 @@ export default function Home() {
     const baru = favorit.includes(id) ? favorit.filter((x) => x !== id) : [...favorit, id];
     simpanFavorit(baru);
   }
-  function simpanPengaturan(p) {
-    setPengaturan(p);
-    saveJSON(LS.pengaturan, p);
+  async function tulisPengaturan(p) {
+    const db = getDb();
+    if (!db) return;
+    try {
+      await setDoc(doc(db, 'pengaturan', 'utama'), p, { merge: true });
+    } catch {}
   }
 
   /* ---------- Auth ---------- */
@@ -282,7 +353,7 @@ export default function Home() {
     }
     masuk({ username: a.username, nama: a.nama, peran: 'pelanggan' });
   }
-  function handleDaftar(e) {
+  async function handleDaftar(e) {
     e.preventDefault();
     setErrAuth('');
     const nama = fNama.trim();
@@ -303,8 +374,18 @@ export default function Home() {
       setErrAuth('Username sudah dipakai, pilih username lain.');
       return;
     }
+    const db = getDb();
+    if (!db) {
+      setErrAuth('Tidak tersambung ke server. Periksa koneksi lalu coba lagi.');
+      return;
+    }
     const baru = { nama, username, password: fPass, dibuat: hariIni() };
-    simpanAkun([...akun, baru]);
+    try {
+      await setDoc(doc(db, 'pengguna', username), baru);
+    } catch {
+      setErrAuth('Gagal mendaftar. Periksa koneksi lalu coba lagi.');
+      return;
+    }
     masuk({ username, nama, peran: 'pelanggan' });
   }
 
@@ -367,7 +448,7 @@ export default function Home() {
   }
 
   /* ---------- Checkout ---------- */
-  function handleCheckout(e) {
+  async function handleCheckout(e) {
     e.preventDefault();
     setErrCo('');
     if (!user || user.peran !== 'pelanggan') {
@@ -410,7 +491,7 @@ export default function Home() {
     });
     const total = items.reduce((s, it) => s + it.harga * it.qty, 0);
     const order = {
-      id: 'ord-' + Date.now(),
+      id: nomor,
       nomor,
       tanggal: tgl,
       jam: jamSekarang(),
@@ -422,8 +503,19 @@ export default function Home() {
       items,
       total,
       status: 'Menunggu',
+      dibuatPada: serverTimestamp(),
     };
-    simpanPesanan([order, ...pesanan]);
+    const db = getDb();
+    if (!db) {
+      setErrCo('Tidak tersambung ke server. Periksa koneksi lalu coba lagi.');
+      return;
+    }
+    try {
+      await setDoc(doc(db, 'pesanan', nomor), order);
+    } catch {
+      setErrCo('Gagal membuat pesanan. Periksa koneksi lalu coba lagi.');
+      return;
+    }
     simpanKeranjang([]);
     setCoHp('');
     setCoAlamat('');
@@ -432,39 +524,53 @@ export default function Home() {
   }
 
   /* ---------- Pesanan: ubah status (admin) & batalkan (pelanggan) ---------- */
-  function ubahStatus(order, statusBaru) {
+  async function ubahStatus(order, statusBaru) {
     if (order.status === 'Selesai' || order.status === 'Dibatalkan') return;
-    let obatBaru = [...obat];
+    const db = getDb();
+    if (!db) {
+      alert('Tidak tersambung ke server.');
+      return;
+    }
     // Konfirmasi (Menunggu -> Diproses): stok berkurang otomatis (per unit stok)
     if (order.status === 'Menunggu' && statusBaru === 'Diproses') {
       for (const it of order.items) {
-        const o = obatBaru.find((x) => x.id === it.id);
+        const o = obat.find((x) => x.id === it.id);
         const butuh = it.units || it.qty;
         if (!o || o.stok < butuh) {
           alert(`Stok ${it.nama} tidak mencukupi untuk konfirmasi pesanan ini.`);
           return;
         }
       }
-      obatBaru = obatBaru.map((o) => {
-        const it = order.items.find((x) => x.id === o.id);
-        return it ? { ...o, stok: o.stok - (it.units || it.qty) } : o;
-      });
-      simpanObat(obatBaru);
     }
-    // Batalkan pesanan yang sudah dikonfirmasi: stok dikembalikan
-    if (statusBaru === 'Dibatalkan' && order.status === 'Diproses') {
-      obatBaru = obatBaru.map((o) => {
-        const it = order.items.find((x) => x.id === o.id);
-        return it ? { ...o, stok: o.stok + (it.units || it.qty) } : o;
-      });
-      simpanObat(obatBaru);
+    try {
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'pesanan', order.id), { status: statusBaru });
+      if (order.status === 'Menunggu' && statusBaru === 'Diproses') {
+        for (const it of order.items) {
+          batch.update(doc(db, 'obat', it.id), { stok: increment(-(it.units || it.qty)) });
+        }
+      }
+      // Batalkan pesanan yang sudah dikonfirmasi: stok dikembalikan
+      if (statusBaru === 'Dibatalkan' && order.status === 'Diproses') {
+        for (const it of order.items) {
+          batch.update(doc(db, 'obat', it.id), { stok: increment(it.units || it.qty) });
+        }
+      }
+      await batch.commit();
+    } catch {
+      alert('Gagal mengubah status pesanan. Periksa koneksi lalu coba lagi.');
     }
-    simpanPesanan(pesanan.map((p) => (p.id === order.id ? { ...p, status: statusBaru } : p)));
   }
-  function batalkanPesananSaya(order) {
+  async function batalkanPesananSaya(order) {
     if (order.status !== 'Menunggu') return;
     if (!window.confirm(`Batalkan pesanan ${order.nomor}?`)) return;
-    simpanPesanan(pesanan.map((p) => (p.id === order.id ? { ...p, status: 'Dibatalkan' } : p)));
+    const db = getDb();
+    if (!db) return;
+    try {
+      await updateDoc(doc(db, 'pesanan', order.id), { status: 'Dibatalkan' });
+    } catch {
+      alert('Gagal membatalkan pesanan. Periksa koneksi lalu coba lagi.');
+    }
   }
 
   /* ---------- Kelola obat (admin) ---------- */
@@ -476,7 +582,7 @@ export default function Home() {
         : { id: '', nama: '', kategori: KATEGORI[0], harga: '', stok: '', satuan: 'strip', deskripsi: '' }
     );
   }
-  function simpanFormObat(e) {
+  async function simpanFormObat(e) {
     e.preventDefault();
     const f = formObat;
     const nama = (f.nama || '').trim();
@@ -486,30 +592,64 @@ export default function Home() {
       setPesanObat('Isi nama, kategori, satuan, harga (> 0), dan stok (>= 0) dengan benar.');
       return;
     }
-    if (f.id) {
-      simpanObat(obat.map((o) => (o.id === f.id ? { ...f, harga, stok } : o)));
-      setPesanObat('Obat berhasil diubah.');
-    } else {
-      const baru = { ...f, id: 'obt-' + Date.now(), harga, stok, deskripsi: (f.deskripsi || '').trim() };
-      simpanObat([...obat, baru]);
-      setPesanObat('Obat baru berhasil ditambahkan.');
+    const db = getDb();
+    if (!db) {
+      setPesanObat('Tidak tersambung ke server.');
+      return;
+    }
+    const data = {
+      nama,
+      kategori: f.kategori,
+      harga,
+      stok,
+      satuan: f.satuan,
+      deskripsi: (f.deskripsi || '').trim(),
+      populer: !!f.populer,
+      baru: !!f.baru,
+      rating: Number(f.rating) || 0,
+      ulasan: Number(f.ulasan) || 0,
+    };
+    try {
+      if (f.id) {
+        await updateDoc(doc(db, 'obat', f.id), data);
+        setPesanObat('Obat berhasil diubah.');
+      } else {
+        const idBaru = 'obt-' + Date.now();
+        await setDoc(doc(db, 'obat', idBaru), { ...data, urutan: obat.length, dibuatPada: serverTimestamp() });
+        setPesanObat('Obat baru berhasil ditambahkan.');
+      }
+    } catch {
+      setPesanObat('Gagal menyimpan obat. Periksa koneksi lalu coba lagi.');
+      return;
     }
     setFormObat(null);
   }
-  function hapusObat(id) {
+  async function hapusObat(id) {
     const o = cariObat(id);
     if (!o) return;
     if (!window.confirm(`Hapus obat "${o.nama}" dari katalog?`)) return;
-    simpanObat(obat.filter((x) => x.id !== id));
+    const db = getDb();
+    if (!db) return;
+    try {
+      await deleteDoc(doc(db, 'obat', id));
+    } catch {
+      alert('Gagal menghapus obat. Periksa koneksi lalu coba lagi.');
+    }
   }
-  function tambahStok(id) {
+  async function tambahStok(id) {
     const jml = Number(stokMasuk[id] || 0);
     if (!(jml > 0)) {
       alert('Isi jumlah stok masuk (lebih dari 0).');
       return;
     }
-    simpanObat(obat.map((o) => (o.id === id ? { ...o, stok: o.stok + jml } : o)));
-    setStokMasuk({ ...stokMasuk, [id]: '' });
+    const db = getDb();
+    if (!db) return;
+    try {
+      await updateDoc(doc(db, 'obat', id), { stok: increment(jml) });
+      setStokMasuk({ ...stokMasuk, [id]: '' });
+    } catch {
+      alert('Gagal menambah stok. Periksa koneksi lalu coba lagi.');
+    }
   }
 
   /* ---------- Pengaturan (admin) ---------- */
@@ -533,7 +673,8 @@ export default function Home() {
       setPesanPengaturan('Nomor WhatsApp admin tidak boleh kosong.');
       return;
     }
-    simpanPengaturan({ ...pengaturan, namaToko, waAdmin: wa });
+    setPengaturan({ ...pengaturan, namaToko, waAdmin: wa });
+    tulisPengaturan({ namaToko, waAdmin: wa });
     setPesanPengaturan('Pengaturan toko berhasil disimpan.');
   }
   function gantiPasswordAdmin(e) {
@@ -550,7 +691,8 @@ export default function Home() {
       setPesanPengaturan('Konfirmasi password baru tidak cocok.');
       return;
     }
-    simpanPengaturan({ ...pengaturan, adminPass: passBaru });
+    setPengaturan({ ...pengaturan, adminPass: passBaru });
+    tulisPengaturan({ adminPass: passBaru });
     setPassLama('');
     setPassBaru('');
     setPassKonfirm('');
@@ -750,7 +892,7 @@ export default function Home() {
             </form>
           )}
         </div>
-        <p className="footer-note">Data tersimpan di HP masing-masing (localStorage).</p>
+        <p className="footer-note">Data tersimpan di server Firebase — pesanan dari HP mana pun langsung terlihat admin.</p>
       </div>
     );
   }
