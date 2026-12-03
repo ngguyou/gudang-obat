@@ -39,6 +39,7 @@ function rupiah(n) {
 function labelBayar(bayar) {
   if (bayar === 'tunai') return 'Tunai';
   if (bayar === 'voucher') return 'Voucher (Gratis)';
+  if (bayar === 'voucher10') return 'Voucher 10%';
   if (bayar === 'qris') return 'QRIS';
   return bayar || '-';
 }
@@ -389,9 +390,15 @@ export default function Dashboard() {
         </ul>
         <div className="order-foot">
           <div>
+            {p.subtotal && Number(p.subtotal) > Number(p.total) ? (
+              <div className="order-meta">
+                Subtotal <s>{rupiah(p.subtotal)}</s>
+              </div>
+            ) : null}
             <div className="order-total">{rupiah(p.total)}</div>
             <div className="order-meta">
               {labelBayar(p.pembayaran)}
+              {p.diskon ? ` • Diskon ${p.diskon}%` : ''}
               {p.hp ? ` • ${p.hp}` : ''}
             </div>
             {p.alamat ? <div className="order-meta">{p.alamat}</div> : null}
