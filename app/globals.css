@@ -2080,6 +2080,21 @@ input[type='range'].liter-slider {
 .badge-diproses { background: #fff3e0; color: #e65100; }
 .badge-selesai { background: var(--green-soft); color: #2e7d32; }
 .badge-batal { background: #fdecea; color: #c62828; }
+.badge-preorder { background: #ff7a00; color: #fff; }
+
+/* Tag pre-order di kartu pesanan */
+.preorder-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 2px;
+}
+
+.preorder-jadwal {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b35400;
+}
 
 /* --- Tombol aksi kecil --- */
 .btn-aksi {

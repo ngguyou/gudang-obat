@@ -33,6 +33,20 @@ function fmtTanggal(iso) {
   const p = iso.split('-');
   return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
 }
+/* Tanggal besok (YYYY-MM-DD) */
+function tanggalBesok() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+/* Label jadwal pre-order: "Hari ini 10.00" / "Besok 10.00" */
+function labelJadwal(tgl, jam) {
+  if (!tgl) return jam ? jam.replace(':', '.') : '-';
+  const hari = tgl === hariIni() ? 'Hari ini' : tgl === tanggalBesok() ? 'Besok' : fmtTanggal(tgl);
+  return `${hari} ${jam ? jam.replace(':', '.') : ''}`.trim();
+}
 /* Konversi aman nilai waktu Firestore ke milidetik (Timestamp/seconds/angka/null) */
 function waktuMs(v) {
   if (!v) return 0;
@@ -187,6 +201,8 @@ export default function Dashboard() {
   const [fNama, setFNama] = useState('');
   const [fWa, setFWa] = useState('');
   const [fAlamat, setFAlamat] = useState('');
+  const [fJamBuka, setFJamBuka] = useState('08:00');
+  const [fJamTutup, setFJamTutup] = useState('21:00');
   const [pesanAtur, setPesanAtur] = useState('');
   const [toast, setToast] = useState('');
   const [installEvt, setInstallEvt] = useState(null);
@@ -265,6 +281,8 @@ export default function Dashboard() {
       setFNama(pengaturan.namaToko || '');
       setFWa(pengaturan.waAdmin || '');
       setFAlamat(pengaturan.alamatToko || '');
+      setFJamBuka(pengaturan.jamBuka || '08:00');
+      setFJamTutup(pengaturan.jamTutup || '21:00');
     }
   }, [pengaturan]);
 
@@ -446,7 +464,13 @@ export default function Dashboard() {
     try {
       await setDoc(
         doc(db, 'pengaturan', 'utama'),
-        { namaToko: nama, waAdmin: wa, alamatToko: alamat },
+        {
+          namaToko: nama,
+          waAdmin: wa,
+          alamatToko: alamat,
+          jamBuka: fJamBuka || '08:00',
+          jamTutup: fJamTutup || '21:00',
+        },
         { merge: true }
       );
       setPesanAtur('Pengaturan berhasil disimpan.');
@@ -477,6 +501,12 @@ export default function Dashboard() {
             {p.status}
           </span>
         </div>
+        {p.preOrder ? (
+          <div className="preorder-tag">
+            <span className="badge badge-preorder">PRE-ORDER</span>
+            <span className="preorder-jadwal">{labelJadwal(p.jadwalTanggal, p.jadwalJam)}</span>
+          </div>
+        ) : null}
         <ul className="order-items">
           {(p.items || []).map((it, j) => (
             <li key={j}>
@@ -954,6 +984,24 @@ export default function Dashboard() {
                 value={fAlamat}
                 onChange={(e) => setFAlamat(e.target.value)}
                 placeholder="Purworejo, Jawa Tengah"
+              />
+            </label>
+            <label className="form-label">
+              Jam Buka
+              <input
+                className="form-input"
+                type="time"
+                value={fJamBuka}
+                onChange={(e) => setFJamBuka(e.target.value)}
+              />
+            </label>
+            <label className="form-label">
+              Jam Tutup
+              <input
+                className="form-input"
+                type="time"
+                value={fJamTutup}
+                onChange={(e) => setFJamTutup(e.target.value)}
               />
             </label>
             {pesanAtur ? <p className="form-pesan">{pesanAtur}</p> : null}
