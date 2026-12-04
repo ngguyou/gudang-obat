@@ -194,6 +194,7 @@ export default function Dashboard() {
   const [tanyaBatal, setTanyaBatal] = useState(null);
   const [saran, setSaran] = useState([]);
   const [notifBuka, setNotifBuka] = useState(false);
+  const [pesananDisorot, setPesananDisorot] = useState(null);
   const [notifTerakhirDibaca, setNotifTerakhirDibaca] = useState(() => {
     try {
       if (typeof window === 'undefined') return 0;
@@ -204,6 +205,7 @@ export default function Dashboard() {
     }
   });
   const toastTimer = useRef(null);
+  const sorotTimer = useRef(null);
   const formAturSync = useRef(false);
 
   /* ---------- Muat data dari Firestore (real-time) ---------- */
@@ -349,6 +351,12 @@ export default function Dashboard() {
     setNotifBuka(false);
     if (item.jenis === 'pesanan') {
       setTab('pesanan');
+      setPesananDisorot(item.id);
+      if (sorotTimer.current) clearTimeout(sorotTimer.current);
+      sorotTimer.current = setTimeout(() => setPesananDisorot(null), 2500);
+      setTimeout(() => {
+        document.getElementById('pesanan-' + item.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 200);
     } else {
       setTab('beranda');
       setTimeout(() => {
@@ -453,7 +461,8 @@ export default function Dashboard() {
     return (
       <article
         key={p.id}
-        className="order-card"
+        id={'pesanan-' + p.id}
+        className={`order-card${pesananDisorot === p.id ? ' pesanan-sorot' : ''}`}
         style={{ animationDelay: `${0.15 + (i % 5) * 0.07}s` }}
       >
         <div className="order-head">

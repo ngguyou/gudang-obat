@@ -2127,6 +2127,12 @@ input[type='range'].liter-slider {
   padding: 15px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
   animation: fadeUp 0.5s ease both;
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.order-card.pesanan-sorot {
+  background: #fff3cd;
+  border-color: #f0c040;
 }
 
 .order-head {
