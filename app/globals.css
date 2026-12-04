@@ -67,14 +67,22 @@ img {
   }
 }
 
-/* ===== Header hijau ala Gojek ===== */
+/* ===== Header merah-oranye ala toko ===== */
 .header {
   position: relative;
-  background: linear-gradient(135deg, #00aa13 0%, #00c853 55%, #00a86b 100%);
+  background: linear-gradient(180deg, #6d1a1a 0%, #b3121f 32%, #ee2737 62%, #ff7a00 100%);
   color: #fff;
   padding: 20px 18px 74px;
   border-radius: 0 0 28px 28px;
   animation: fadeDown 0.5s ease backwards;
+}
+
+/* Teks header tetap terbaca di atas gradien marun: bayangan halus */
+.header-brand,
+.header-greet,
+.header-name,
+.header-loc {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
 
 .header-top {
