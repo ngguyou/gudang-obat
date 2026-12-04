@@ -33,6 +33,22 @@ function fmtTanggal(iso) {
   const p = iso.split('-');
   return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
 }
+/* Konversi aman nilai waktu Firestore ke milidetik (Timestamp/seconds/angka/null) */
+function waktuMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (typeof v.seconds === 'number') return v.seconds * 1000;
+  if (typeof v === 'number') return v;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
+/* Jam tampil pesanan/saran: pakai field jam bila ada, kalau tidak dari dibuatPada */
+function jamOf(d) {
+  if (d && d.jam) return d.jam;
+  const ms = waktuMs(d && d.dibuatPada);
+  if (!ms) return '';
+  return new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
 function rupiah(n) {
   return 'Rp' + Number(n || 0).toLocaleString('id-ID');
 }
@@ -119,6 +135,12 @@ const IconPin = (p) => (
     <circle cx="12" cy="10" r="2.5" />
   </Icon>
 );
+const IconBell = (p) => (
+  <Icon {...p}>
+    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+    <path d="M13.7 20a2 2 0 0 1-3.4 0" />
+  </Icon>
+);
 const IconCheck = (p) => (
   <Icon {...p}>
     <path d="M20 6 9 17l-5-5" />
@@ -171,6 +193,16 @@ export default function Dashboard() {
   const [installTutup, setInstallTutup] = useState(false);
   const [tanyaBatal, setTanyaBatal] = useState(null);
   const [saran, setSaran] = useState([]);
+  const [notifBuka, setNotifBuka] = useState(false);
+  const [notifTerakhirDibaca, setNotifTerakhirDibaca] = useState(() => {
+    try {
+      if (typeof window === 'undefined') return 0;
+      const v = window.localStorage.getItem('cs-notif-terakhir-dibaca');
+      return v ? Number(v) || 0 : Date.now();
+    } catch {
+      return Date.now();
+    }
+  });
   const toastTimer = useRef(null);
   const formAturSync = useRef(false);
 
@@ -276,6 +308,50 @@ export default function Dashboard() {
       (filterTanggal ? p.tanggal === filterTanggal : true) &&
       (filterStatus === 'Semua' ? true : p.status === filterStatus)
   );
+
+  /* ---------- Notifikasi: pesanan + saran baru (real-time dari onSnapshot) ---------- */
+  const notifBelumDibaca =
+    pesanan.filter((p) => waktuMs(p.dibuatPada) > notifTerakhirDibaca).length +
+    saran.filter((s) => waktuMs(s.dibuatPada) > notifTerakhirDibaca).length;
+  const notifDaftar = [
+    ...pesanan.map((p) => ({
+      jenis: 'pesanan',
+      id: p.id,
+      ms: waktuMs(p.dibuatPada),
+      judul: `Pesanan baru ${p.nomor || ''} · ${p.pelanggan || '-'} · ${rupiah(p.total)}`,
+      jam: jamOf(p),
+    })),
+    ...saran.map((s) => ({
+      jenis: 'saran',
+      id: s.id,
+      ms: waktuMs(s.dibuatPada),
+      judul: `Saran baru dari ${s.nama || '-'}: ${s.saran || '-'}`,
+      jam: jamOf(s),
+    })),
+  ]
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, 20);
+
+  function bukaNotif() {
+    const sekarang = Date.now();
+    setNotifTerakhirDibaca(sekarang);
+    try {
+      window.localStorage.setItem('cs-notif-terakhir-dibaca', String(sekarang));
+    } catch {}
+    setNotifBuka((v) => !v);
+  }
+
+  function klikNotif(item) {
+    setNotifBuka(false);
+    if (item.jenis === 'pesanan') {
+      setTab('pesanan');
+    } else {
+      setTab('beranda');
+      setTimeout(() => {
+        document.getElementById('saran-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+  }
 
   /* ---------- Pesanan: ubah status (pola sama seperti aplikasi toko) ---------- */
   async function ubahStatus(order, statusBaru) {
@@ -503,6 +579,50 @@ export default function Dashboard() {
                 {pengaturan.namaToko || 'Tahu Bakso Paang'}
                 <small>DASHBOARD ADMIN • CAMPUR SARI</small>
               </div>
+              <div className="header-actions">
+                <button
+                  type="button"
+                  className="notif-bell"
+                  aria-label="Notifikasi"
+                  aria-expanded={notifBuka}
+                  onClick={bukaNotif}
+                >
+                  <IconBell size={20} color="#fff" />
+                  {notifBelumDibaca > 0 ? (
+                    <span className="notif-badge">{notifBelumDibaca > 99 ? '99+' : notifBelumDibaca}</span>
+                  ) : null}
+                </button>
+                {notifBuka ? (
+                  <>
+                    <div className="notif-backdrop" onClick={() => setNotifBuka(false)} aria-hidden="true" />
+                    <div className="notif-panel">
+                      <div className="notif-panel-head">
+                        <b>Notifikasi</b>
+                        <button type="button" className="notif-close" aria-label="Tutup notifikasi" onClick={() => setNotifBuka(false)}>
+                          ✕
+                        </button>
+                      </div>
+                      {notifDaftar.length === 0 ? (
+                        <p className="notif-kosong">Belum ada notifikasi baru.</p>
+                      ) : (
+                        <ul className="notif-list">
+                          {notifDaftar.map((n) => (
+                            <li key={`${n.jenis}-${n.id}`}>
+                              <button type="button" className="notif-item" onClick={() => klikNotif(n)}>
+                                <span className={`notif-dot${n.jenis === 'saran' ? ' saran' : ''}`} />
+                                <span className="notif-teks">
+                                  <span className="notif-judul">{n.judul}</span>
+                                  {n.jam ? <span className="notif-jam">{n.jam}</span> : null}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </>
+                ) : null}
+              </div>
             </div>
             <p className="header-greet">{sapaan()}, Admin!</p>
             <h1 className="header-name">Kelola pesanan &amp; stok hari ini</h1>
@@ -645,7 +765,7 @@ export default function Dashboard() {
           ) : null}
 
           {/* ===== Saran menu dari pembeli ===== */}
-          <h2 className="section-title" style={{ animationDelay: '0.48s' }}>
+          <h2 id="saran-section" className="section-title" style={{ animationDelay: '0.48s' }}>
             Saran Menu dari Pembeli{saran.length ? ` (${saran.length})` : ''}
           </h2>
           {saran.length === 0 ? (

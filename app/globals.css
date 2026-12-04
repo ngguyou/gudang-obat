@@ -133,6 +133,154 @@ img {
   background: rgba(255, 255, 255, 0.35);
 }
 
+/* ===== Lonceng notifikasi dashboard (pesanan + saran baru) ===== */
+.notif-bell {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.notif-bell:active {
+  transform: scale(0.88);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #ee2737;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #b3121f;
+}
+
+.notif-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 65;
+  animation: fadeIn 0.2s ease both;
+}
+
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(340px, calc(100vw - 36px));
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+  z-index: 70;
+  animation: menuPop 0.25s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  text-align: left;
+}
+
+.notif-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  font-size: 15px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.notif-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f0f2f0;
+  color: #555;
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px 10px;
+}
+
+.notif-item {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 8px;
+  border-radius: 12px;
+  align-items: flex-start;
+}
+
+.notif-item:active {
+  background: #f6f6f6;
+}
+
+.notif-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ee2737;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.notif-dot.saran {
+  background: #ff7a00;
+}
+
+.notif-teks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notif-judul {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.notif-jam {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.notif-kosong {
+  margin: 0;
+  padding: 18px 16px 20px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
 .header-greet {
   margin: 18px 0 4px;
   font-size: 15px;
