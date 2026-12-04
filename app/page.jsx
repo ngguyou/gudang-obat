@@ -332,12 +332,16 @@ export default function Dashboard() {
     .sort((a, b) => b.ms - a.ms)
     .slice(0, 20);
 
-  function bukaNotif() {
+  function tandaiNotifDibaca() {
     const sekarang = Date.now();
     setNotifTerakhirDibaca(sekarang);
     try {
       window.localStorage.setItem('cs-notif-terakhir-dibaca', String(sekarang));
     } catch {}
+  }
+
+  function bukaNotif() {
+    tandaiNotifDibaca();
     setNotifBuka((v) => !v);
   }
 
@@ -592,36 +596,6 @@ export default function Dashboard() {
                     <span className="notif-badge">{notifBelumDibaca > 99 ? '99+' : notifBelumDibaca}</span>
                   ) : null}
                 </button>
-                {notifBuka ? (
-                  <>
-                    <div className="notif-backdrop" onClick={() => setNotifBuka(false)} aria-hidden="true" />
-                    <div className="notif-panel">
-                      <div className="notif-panel-head">
-                        <b>Notifikasi</b>
-                        <button type="button" className="notif-close" aria-label="Tutup notifikasi" onClick={() => setNotifBuka(false)}>
-                          ✕
-                        </button>
-                      </div>
-                      {notifDaftar.length === 0 ? (
-                        <p className="notif-kosong">Belum ada notifikasi baru.</p>
-                      ) : (
-                        <ul className="notif-list">
-                          {notifDaftar.map((n) => (
-                            <li key={`${n.jenis}-${n.id}`}>
-                              <button type="button" className="notif-item" onClick={() => klikNotif(n)}>
-                                <span className={`notif-dot${n.jenis === 'saran' ? ' saran' : ''}`} />
-                                <span className="notif-teks">
-                                  <span className="notif-judul">{n.judul}</span>
-                                  {n.jam ? <span className="notif-jam">{n.jam}</span> : null}
-                                </span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </>
-                ) : null}
               </div>
             </div>
             <p className="header-greet">{sapaan()}, Admin!</p>
@@ -1029,6 +1003,59 @@ export default function Dashboard() {
           Pengaturan
         </button>
       </nav>
+
+      {/* ===== Notifikasi: bottom sheet di level root (menutupi seluruh aplikasi) ===== */}
+      <div
+        className={`notif-backdrop${notifBuka ? ' open' : ''}`}
+        onClick={() => setNotifBuka(false)}
+        aria-hidden="true"
+      />
+      <div
+        className={`notif-panel${notifBuka ? ' open' : ''}`}
+        role="dialog"
+        aria-label="Notifikasi"
+        aria-hidden={!notifBuka}
+      >
+        <div className="notif-handle" aria-hidden="true" />
+        <div className="notif-panel-head">
+          <b>Notifikasi</b>
+          <button type="button" className="notif-close" aria-label="Tutup notifikasi" onClick={() => setNotifBuka(false)}>
+            ✕
+          </button>
+        </div>
+        <div className="notif-aksi">
+          <button type="button" className="notif-aksi-btn" onClick={tandaiNotifDibaca}>
+            Tandai sudah dibaca
+          </button>
+          <button
+            type="button"
+            className="notif-aksi-btn utama"
+            onClick={() => {
+              setNotifBuka(false);
+              setTab('pesanan');
+            }}
+          >
+            Lihat Semua
+          </button>
+        </div>
+        {notifDaftar.length === 0 ? (
+          <p className="notif-kosong">Belum ada notifikasi baru.</p>
+        ) : (
+          <ul className="notif-list">
+            {notifDaftar.map((n) => (
+              <li key={`${n.jenis}-${n.id}`}>
+                <button type="button" className="notif-item" onClick={() => klikNotif(n)}>
+                  <span className={`notif-dot${n.jenis === 'saran' ? ' saran' : ''}`} />
+                  <span className="notif-teks">
+                    <span className="notif-judul">{n.judul}</span>
+                    {n.jam ? <span className="notif-jam">{n.jam}</span> : null}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {toast ? <div className="toast">{toast}</div> : null}
     </div>
