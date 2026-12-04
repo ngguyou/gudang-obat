@@ -1943,6 +1943,15 @@ input[type='range'].liter-slider {
   line-height: 1.5;
 }
 
+/* Isi saran menu dari pembeli */
+.saran-teks {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .order-items {
   list-style: none;
   margin: 12px 0 0;

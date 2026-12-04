@@ -170,6 +170,7 @@ export default function Dashboard() {
   const [installEvt, setInstallEvt] = useState(null);
   const [installTutup, setInstallTutup] = useState(false);
   const [tanyaBatal, setTanyaBatal] = useState(null);
+  const [saran, setSaran] = useState([]);
   const toastTimer = useRef(null);
   const formAturSync = useRef(false);
 
@@ -208,10 +209,18 @@ export default function Dashboard() {
       },
       () => {}
     );
+    const unsubSaran = onSnapshot(
+      query(collection(db, 'saran'), orderBy('dibuatPada', 'desc')),
+      (snap) => {
+        setSaran(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      () => {}
+    );
     return () => {
       unsubMenu();
       unsubPesanan();
       unsubPengaturan();
+      unsubSaran();
     };
   }, []);
 
@@ -634,6 +643,41 @@ export default function Dashboard() {
               </button>
             </div>
           ) : null}
+
+          {/* ===== Saran menu dari pembeli ===== */}
+          <h2 className="section-title" style={{ animationDelay: '0.48s' }}>
+            Saran Menu dari Pembeli{saran.length ? ` (${saran.length})` : ''}
+          </h2>
+          {saran.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">
+                <IconList size={36} color="#00AA13" />
+              </div>
+              <b>Belum ada saran menu</b>
+              Saran menu dari pembeli akan muncul di sini otomatis.
+            </div>
+          ) : (
+            <div className="order-list">
+              {saran.map((s, i) => (
+                <article
+                  key={s.id}
+                  className="order-card"
+                  style={{ animationDelay: `${0.15 + (i % 5) * 0.07}s` }}
+                >
+                  <div className="order-head">
+                    <div>
+                      <b className="order-nomor">{s.nama || '-'}</b>
+                      <div className="order-meta">
+                        {s.tanggal ? fmtTanggal(s.tanggal) : ''}
+                        {s.tanggal && s.jam ? ` • ${s.jam}` : s.jam || ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="saran-teks">{s.saran || '-'}</div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
