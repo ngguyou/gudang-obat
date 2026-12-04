@@ -1015,12 +1015,6 @@ export default function Dashboard() {
             Siapa pun yang memegang link dashboard ini bisa melihat pesanan dan
             mengubah status. Jangan sebarkan link sembarangan.
           </div>
-
-          <div className="info-note netral">
-            <b>Data tersimpan di server Firebase</b>
-            Proyek gudang-obat1 — data yang sama dengan aplikasi toko Tahu Bakso
-            Paang. Pesanan dari HP mana pun langsung terlihat di sini.
-          </div>
         </div>
       )}
 
